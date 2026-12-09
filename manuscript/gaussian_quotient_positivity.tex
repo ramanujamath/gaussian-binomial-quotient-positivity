@@ -7,6 +7,8 @@
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 
+\setlength{\emergencystretch}{2em}
+
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -19,10 +21,12 @@
 \numberwithin{equation}{section}
 
 \newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
 \newcommand{\Zp}{\mathbb{Z}_{\ge 0}}
 \newcommand{\sg}[1]{\langle #1\rangle}
 \newcommand{\gauss}[2]{\begin{bmatrix} #1\\ #2\end{bmatrix}_q}
-\newcommand{\ints}[2]{[#1,#2]_{\Z}}
+\newcommand{\ints}[2]{[#1,#2]}
+\newcommand{\tgauss}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}_q}
 \DeclareMathOperator{\Stab}{Stab}
 \DeclareMathOperator{\lcm}{lcm}
 
@@ -30,120 +34,141 @@
 
 \author{}
 
-\subjclass[2020]{05A30 (primary); 11B13, 13D40 (secondary)}
-\keywords{Gaussian binomial coefficient, $q$-binomial coefficient, coefficient positivity, numerical semigroup, Kneser's theorem, regular sequence, Hilbert series}
+\subjclass[2020]{05A30 (primary); 11B13, 11P70, 13D40 (secondary)}
+\keywords{Gaussian binomial coefficient, $q$-binomial coefficient, positivity, numerical semigroup, Kneser's theorem, regular sequence, Hilbert series}
 
-\date{November 28, 2026}
-
+\date{December 2026}
 
 \begin{document}
 
 \begin{abstract}
-Gatzweiler and Krattenthaler conjectured that whenever the quotient of two Gaussian binomial coefficients with the same upper index is a polynomial, its coefficients are nonnegative. We prove this conjecture. After cancellation, the quotient is a ratio of products of factors $1-q^x$, with exponents running over two intervals of integers $A$ (numerator) and $B$ (denominator) of the same length. Gatzweiler, Levic\'an-Santib\'a\~nez and Yoshida showed that positivity follows if, for every nonempty subset $I\subseteq B$, the interval $A$ contains at least $|I|$ integers that are sums of elements of $I$ (repetitions allowed). We verify this counting condition in every case where the quotient is a polynomial. The argument counts such sums residue class by residue class, modulo the smallest and modulo the largest element of $I$, uses Kneser's addition theorem to bound the number of classes that are reached, and uses polynomiality to restrict which multiples of each element of $B$ can lie in $A$. A short finite list of boundary cases is settled by hand.
+Gatzweiler and Krattenthaler conjectured that if a quotient $\tgauss{n}{k}\big/\tgauss{n}{\ell}$ of two Gaussian binomial coefficients is a polynomial in $q$, then all of its coefficients are nonnegative. We prove this conjecture. After cancellation such a quotient has the form $\prod_{x\in A}(1-q^x)\big/\prod_{x\in B}(1-q^x)$, where $A$ and $B$ are intervals of integers of the same length. By a criterion of Gatzweiler, Levic\'an-Santib\'a\~nez and Yoshida, positivity follows once one knows that, for every nonempty subset $I$ of $B$, the interval $A$ contains at least $|I|$ integers that are sums of elements of $I$. We establish this counting statement whenever the quotient is a polynomial. The proof counts such sums in residue classes modulo the smallest or the largest element of $I$, bounds the number of residue classes that are reached by means of Kneser's addition theorem, and uses the polynomiality of the quotient to control where multiples of the elements of $B$ can lie. A short list of boundary cases is settled explicitly.
 \end{abstract}
 
 \maketitle
 
+%======================================================================
 \section{Introduction}\label{sec:intro}
+%======================================================================
 
 \subsection{The conjecture}
-Let $q$ be an indeterminate. For integers $0\le k\le n$ the \emph{Gaussian binomial coefficient} (or $q$-binomial coefficient) is
+Let $q$ be an indeterminate. For integers $0\le k\le n$ the \emph{Gaussian binomial coefficient} (also called the $q$-binomial coefficient) is
 \[
 \gauss{n}{k}=\prod_{j=1}^{k}\frac{1-q^{\,n-k+j}}{1-q^{\,j}},
 \]
-with the empty product equal to $1$. It is a polynomial in $q$ with nonnegative integer coefficients, and it reduces to the ordinary binomial coefficient at $q=1$. For $0\le k,\ell\le n$ put
+where an empty product equals $1$. It is a polynomial in $q$ of degree $k(n-k)$ with nonnegative integer coefficients, and its value at $q=1$ is the ordinary binomial coefficient $\binom nk$. Gaussian binomial coefficients count subspaces of finite vector spaces, lattice paths by area, and partitions fitting in a rectangle, and they are among the most frequently used objects in enumerative combinatorics.
+
+For integers $0\le k,\ell\le n$ consider the quotient
 \[
 Q_{n,k,\ell}(q)=\gauss{n}{k}\Big/\gauss{n}{\ell}.
 \]
-This is a rational function of $q$; for some triples $(n,k,\ell)$ it happens to be a polynomial. We write $\Zp[q]$ for the set of polynomials whose coefficients are nonnegative integers.
-
-Gatzweiler and Krattenthaler \cite[Conjecture~1]{GK} conjectured that whenever $Q_{n,k,\ell}$ is a polynomial, it lies in $\Zp[q]$. Our main result confirms this.
+It is a rational function of $q$, and for some triples $(n,k,\ell)$ it is a polynomial. We write $\Zp[q]$ for the set of polynomials in $q$ all of whose coefficients are nonnegative integers. Gatzweiler and Krattenthaler \cite[Conjecture~1]{GK} conjectured that a polynomial quotient of this kind always lies in $\Zp[q]$. Our main result proves the conjecture.
 
 \begin{theorem}\label{thm:main}
 Let $n,k,\ell$ be integers with $0\le k,\ell\le n$. If $Q_{n,k,\ell}(q)$ is a polynomial, then $Q_{n,k,\ell}(q)\in\Zp[q]$.
 \end{theorem}
 
-\subsection{The counting statement}
-For integers $L\le U$ write $\ints{L}{U}=\{L,L+1,\dots,U\}$. For a nonempty finite set $I$ of positive integers, let
+Polynomiality alone does not imply positivity for general quotients of products of factors $1-q^x$; for example $(1-q^6)/\big((1-q^2)(1-q^3)\big)\cdot(1-q)=1-q+q^2$ has a negative coefficient. The content of Theorem~\ref{thm:main} is that, for quotients of Gaussian binomial coefficients, no such cancellation can occur.
+
+\subsection{A counting statement}
+We first fix notation for sums of integers. For integers $L\le U$ let $\ints{L}{U}=\{x\in\Z:\ L\le x\le U\}$ denote the set of integers between $L$ and $U$; all intervals in this paper are intervals of integers. For a nonempty finite set $I$ of positive integers let
 \[
 \sg{I}=\Big\{\sum_{x\in I}c_x\,x:\ c_x\in\Zp\text{ for every }x\in I\Big\}
 \]
-be the set of all finite sums of elements of $I$, repetitions allowed, including the empty sum $0$. (This is the additive semigroup generated by $I$.) We call an integer \emph{represented by $I$} if it lies in $\sg{I}$, and we call the elements of $I$ its \emph{generators}. For a short explicit list we write $\sg{u,v,\dots}$ in place of $\sg{\{u,v,\dots\}}$.
+be the set of all sums of elements of $I$ in which repetitions are allowed; it contains the empty sum $0$. This set is the additive monoid generated by $I$. An integer is \emph{represented by $I$} if it lies in $\sg{I}$, and the elements of $I$ are called its \emph{generators}. For an explicit list of generators we write $\sg{u,v,\dots}$ instead of $\sg{\{u,v,\dots\}}$.
 
-When $1\le \ell<k\le n/2$, the factors $1-q^x$ with $x\le\ell$ or $x>n-\ell$ cancel, and
+Suppose $1\le\ell<k\le n/2$. In the quotient of the two products defining $\gauss nk$ and $\gauss n\ell$, the factors $1-q^x$ with $1\le x\le\ell$ and those with $n-\ell<x\le n$ cancel, and what remains is
 \begin{equation}\label{eq:AB}
 Q_{n,k,\ell}(q)=\frac{\prod_{x\in A}(1-q^{x})}{\prod_{x\in B}(1-q^{x})},\qquad
 A=\ints{n-k+1}{n-\ell},\quad B=\ints{\ell+1}{k}.
 \end{equation}
-Both intervals have $k-\ell$ elements. The heart of the paper is the following inequality.
+The intervals $A$ and $B$ both have $k-\ell$ elements. The following theorem is the core of the paper.
 
 \begin{theorem}\label{thm:semigroup}
-Suppose that $1\le \ell<k\le n/2$ and that $Q_{n,k,\ell}(q)$ is a polynomial. With $A$ and $B$ as in \eqref{eq:AB},
+Let $1\le \ell<k\le n/2$ and suppose that $Q_{n,k,\ell}(q)$ is a polynomial. Let $A$ and $B$ be as in \eqref{eq:AB}. Then
 \begin{equation}\label{eq:hall}
 |A\cap\sg{I}|\ \ge\ |I|\qquad\text{for every nonempty subset } I\subseteq B .
 \end{equation}
 \end{theorem}
 
-In words: whatever set $I$ of denominator exponents we choose, at least $|I|$ of the numerator exponents can be written as sums of elements of $I$.
+In words: however we choose a set $I$ of exponents from the denominator, at least $|I|$ of the exponents in the numerator are sums of elements of $I$.
 
-\subsection{Earlier work and the route to positivity}
-Gatzweiler and Krattenthaler \cite[Remark~2 and Cases~1--7]{GK} settled or recorded the cases $\ell\le 2$ and $k-\ell\le 3$. Gatzweiler, Levic\'an-Santib\'a\~nez and Yoshida \cite[Corollary~1.7]{GLY} then proved positivity whenever
+\subsection{Previous work}
+Gatzweiler and Krattenthaler \cite[Remark~2 and Cases~1--7]{GK} proved the conjecture when $\ell\le2$ and when $k-\ell\le3$. Gatzweiler, Levic\'an-Santib\'a\~nez and Yoshida \cite[Corollary~1.7]{GLY} proved it whenever
 \[
 n>2k\Big\lfloor\frac{k-1}{2}\Big\rfloor+k-\ell,
 \]
-in particular whenever $n\ge k^2$. Their method rests on a criterion from commutative algebra \cite[Propositions~3.3 and~3.6]{GLY}: condition \eqref{eq:hall} implies that the quotient is the Hilbert series of a finite-dimensional graded algebra, and hence has nonnegative coefficients (Proposition~\ref{prop:GLY} below). They also suggested that the special interval structure of $A$ and $B$ might lead to sharper results \cite[Remark~3.12]{GLY}. We use their criterion as a black box and prove \eqref{eq:hall} in the whole range where the quotient is a polynomial.
+in particular whenever $n\ge k^2$. Their approach is algebraic: they show \cite[Propositions~3.3 and~3.6]{GLY} that condition \eqref{eq:hall} implies that the quotient is the Hilbert series of a finite-dimensional graded algebra, and therefore has nonnegative coefficients. This criterion is recalled precisely as Proposition~\ref{prop:GLY} below. They also remarked \cite[Remark~3.12]{GLY} that the interval structure of $A$ and $B$ might give stronger results. We use their criterion without change; our contribution is a proof of \eqref{eq:hall} in the entire range in which $Q_{n,k,\ell}$ is a polynomial.
 
-\subsection{Outline of the proof of Theorem~\ref{thm:semigroup}}
-Fix a nonempty $I\subseteq B$, and let $a$ and $b$ be its smallest and largest elements.
+\subsection{Strategy}
+Fix a nonempty set $I\subseteq B$, with least element $a$ and greatest element $b$. Each generator $x\in I$ has a multiple in $A$ (this is a consequence of polynomiality, see \eqref{eq:divI}), and such a multiple is represented. The difficulty is that different generators may share these multiples, so we need other represented integers.
 \begin{enumerate}[label=(\roman*), leftmargin=2em]
-\item If $|I|\le 3$, a direct argument works (Section~\ref{sec:small}).
-\item If $a\le k-\ell$, we count represented integers in each residue class modulo $a$. Kneser's addition theorem bounds from below how many classes are reached by sums of two generators, and this is enough (Section~\ref{sec:least}).
-\item If $a>k-\ell$, we count instead modulo $b$, and we use polynomiality to limit which multiples of the elements of $B$ can lie in $A$ (Section~\ref{sec:largest}). The cases $\ell\le\lfloor k/3\rfloor$ and $\ell\ge\lfloor k/3\rfloor+1$ are completed in Sections~\ref{sec:lower} and~\ref{sec:upper}; the second leaves six explicit triples $(n,k,\ell)$, which are checked by hand.
+\item When $|I|\le 3$ a direct argument works (Section~\ref{sec:small}).
+\item When $a\le k-\ell$, the interval $A$ is long compared with $a$. We count represented integers residue class by residue class modulo $a$. Every element of $A$ congruent to a generator is represented, and a lower bound for the number of classes containing a sum of two generators comes from Kneser's addition theorem (Section~\ref{sec:least}).
+\item When $a>k-\ell$, we count residue classes modulo $b$ instead (Section~\ref{sec:largest}). Here polynomiality enters more seriously: it forces many elements of $B$ to have a multiple in $A$, and this restricts the position of $A$. The subcases $\ell\le\lfloor k/3\rfloor$ and $\ell\ge\lfloor k/3\rfloor+1$ are completed in Sections~\ref{sec:lower} and~\ref{sec:upper}. The second subcase leaves six explicit triples $(n,k,\ell)$, which are checked directly.
 \end{enumerate}
-Appendix~\ref{app:cert} contains the finite list used at the end of Section~\ref{sec:upper}, and Section~\ref{sec:computation} describes the computer checks that accompany the paper.
+Section~\ref{sec:prelim} explains the cyclotomic description of polynomiality, recalls the criterion of Gatzweiler, Levic\'an-Santib\'a\~nez and Yoshida, and deduces Theorem~\ref{thm:main} from Theorem~\ref{thm:semigroup}. Section~\ref{sec:tools} collects the results from additive number theory that we use. Appendix~\ref{app:cert} lists the finitely many boundary cases treated at the end of Section~\ref{sec:upper}.
+
+%======================================================================
+\section{Preliminaries}\label{sec:prelim}
+%======================================================================
 
 \subsection{Notation}
-For a finite set $X$, $|X|$ is its number of elements. We write $\gcd$ and $\lcm$ for the greatest common divisor and least common multiple, $\lfloor x\rfloor$ and $\lceil x\rceil$ for the floor and ceiling of a real number $x$, and $y\bmod t$ for the remainder of $y$ on division by $t$, taken in $\{0,\dots,t-1\}$. For a positive integer $d$, $d\Z$ is the set of multiples of $d$. Letters introduced inside a proof are local to that proof.
-
-\section{The algebraic reduction and small generating sets}\label{sec:small}
+We write $\N=\{1,2,3,\dots\}$ and $\Zp=\{0,1,2,\dots\}$. For a finite set $X$, $|X|$ is the number of its elements. For a positive integer $d$, $d\Z$ is the set of integer multiples of $d$. We write $\gcd$ and $\lcm$ for greatest common divisor and least common multiple, and $\lfloor x\rfloor$, $\lceil x\rceil$ for the largest integer $\le x$ and the smallest integer $\ge x$. For an integer $y$ and a positive integer $t$, $y\bmod t$ is the remainder of $y$ on division by $t$, an element of $\{0,1,\dots,t-1\}$. Two integers are \emph{congruent modulo $t$} if their difference lies in $t\Z$, and the \emph{residue class} of $y$ modulo $t$ is the set of integers congruent to $y$; we identify it with the corresponding element of the group $\Z/t\Z$.
 
 \subsection{When is the quotient a polynomial?}
 For finite sets $A,B$ of positive integers with $|A|=|B|$ put
 \[
 P_{A,B}(q)=\frac{\prod_{x\in A}(1-q^{x})}{\prod_{x\in B}(1-q^{x})}.
 \]
-For $d\ge1$ let $\Phi_d(q)$ be the $d$th cyclotomic polynomial, the monic polynomial whose roots are the primitive $d$th roots of unity. Since $1-q^x=-\prod_{d\mid x}\Phi_d(q)$, the polynomial $\Phi_d$ occurs in $P_{A,B}$ with exponent $|A\cap d\Z|-|B\cap d\Z|$. As the $\Phi_d$ are pairwise coprime, $P_{A,B}$ is a polynomial if and only if
+For $d\in\N$ let $\Phi_d(q)$ be the $d$th cyclotomic polynomial, that is, the monic polynomial whose roots are exactly the primitive $d$th roots of unity, each with multiplicity one. The polynomials $\Phi_d$ have integer coefficients, are irreducible over $\mathbb{Q}$ and pairwise distinct, and $1-q^x=-\prod_{d\mid x}\Phi_d(q)$ for every $x\in\N$. Consequently $\Phi_d$ divides $\prod_{x\in A}(1-q^x)$ exactly $|A\cap d\Z|$ times, and similarly for $B$.
+
+\begin{lemma}\label{lem:div}
+$P_{A,B}(q)$ is a polynomial if and only if
 \begin{equation}\label{eq:div}
-|A\cap d\Z|\ \ge\ |B\cap d\Z|\qquad\text{for every integer } d\ge1 .
+|A\cap d\Z|\ \ge\ |B\cap d\Z|\qquad\text{for every } d\in\N .
 \end{equation}
-In that case $P_{A,B}$ is a product of cyclotomic polynomials (up to sign, and the sign is $+1$ since $P_{A,B}(0)=1$), so it has integer coefficients. We call \eqref{eq:div} the \emph{divisibility condition}. If $I\subseteq B$, it implies the weaker condition
+In that case $P_{A,B}(q)$ is a product of cyclotomic polynomials and has integer coefficients.
+\end{lemma}
+
+\begin{proof}
+By the factorization above, $P_{A,B}=\pm\prod_{d\ge1}\Phi_d^{\,|A\cap d\Z|-|B\cap d\Z|}$. Since the $\Phi_d$ are pairwise coprime, this is a polynomial exactly when all exponents are nonnegative. The sign is $+1$ because $P_{A,B}(0)=1$.
+\end{proof}
+
+We call \eqref{eq:div} the \emph{divisibility condition}. If $I\subseteq B$, it implies
 \begin{equation}\label{eq:divI}
-|A\cap d\Z|\ \ge\ |I\cap d\Z|\qquad\text{for every integer } d\ge1 .
+|A\cap d\Z|\ \ge\ |I\cap d\Z|\qquad\text{for every } d\in\N .
 \end{equation}
-Taking $d=x$ for $x\in I$ shows in particular that each generator has a multiple in $A$; such a multiple is represented by $I$.
+Taking $d=x$ for a generator $x\in I$ shows that \emph{every element of $I$ has a multiple in $A$}; such a multiple is represented by $I$. This simple consequence is used throughout.
 
 \subsection{The criterion of Gatzweiler, Levic\'an-Santib\'a\~nez and Yoshida}
-Let $S=\mathbb{C}[x_b:b\in B]$ be the polynomial ring in one variable for each element of $B$, graded by giving $x_b$ degree $b$. A sequence $f_1,\dots,f_r$ of homogeneous polynomials of positive degree in $S$ is a \emph{regular sequence} if, for each $i$, multiplication by $f_i$ is injective on $S/(f_1,\dots,f_{i-1})$. If $M=\bigoplus_{j\ge0}M_j$ is a graded vector space with finite-dimensional pieces, its \emph{Hilbert series} is $\sum_{j\ge0}(\dim_{\mathbb{C}}M_j)\,q^j$. A standard computation shows that if $f_1,\dots,f_r$ is a regular sequence with $r=|B|$ and $\deg f_i=a_i$, then the quotient $S/(f_1,\dots,f_r)$ is finite-dimensional with Hilbert series $\prod_i(1-q^{a_i})/\prod_{b\in B}(1-q^{b})$ \cite{Stanley}; a Hilbert series obviously has nonnegative coefficients.
+Let $B$ be a finite set of positive integers and let $S=\mathbb{C}[x_b:b\in B]$ be the polynomial ring with one variable $x_b$ for each $b\in B$. We make $S$ a graded ring by declaring $x_b$ to have degree $b$; thus $S=\bigoplus_{j\ge0}S_j$, where $S_j$ is spanned by the monomials of degree $j$. A polynomial is \emph{homogeneous} of degree $j$ if it lies in $S_j$. If $M=\bigoplus_{j\ge0}M_j$ is a graded vector space with every $M_j$ finite-dimensional, its \emph{Hilbert series} is the power series $\sum_{j\ge0}(\dim_{\mathbb{C}}M_j)\,q^j$; its coefficients are nonnegative integers by definition. For example, the Hilbert series of $S$ is $\prod_{b\in B}(1-q^b)^{-1}$.
+
+A sequence $f_1,\dots,f_s$ of homogeneous polynomials of positive degree in $S$ is a \emph{regular sequence} if, for every $i$, multiplication by $f_i$ is injective on the quotient ring $S/(f_1,\dots,f_{i-1})$. If $f_1,\dots,f_s$ is a regular sequence of degrees $a_1,\dots,a_s$, then the Hilbert series of $S/(f_1,\dots,f_s)$ equals $\prod_{i=1}^s(1-q^{a_i})\big/\prod_{b\in B}(1-q^b)$; see \cite{Stanley}. When $s=|B|$, this quotient ring is a finite-dimensional vector space, so its Hilbert series is a polynomial with nonnegative coefficients.
 
 \begin{proposition}[Gatzweiler--Levic\'an-Santib\'a\~nez--Yoshida]\label{prop:GLY}
-Let $A$ and $B$ be finite sets of positive integers with $|A|=|B|=r$. If $|A\cap\sg{I}|\ge|I|$ for every nonempty subset $I\subseteq B$, then $S$ contains a homogeneous regular sequence of length $r$ whose degrees are the elements of $A$. Consequently $P_{A,B}(q)$ is the Hilbert series of a finite-dimensional graded algebra, and $P_{A,B}(q)\in\Zp[q]$.
+Let $A$ and $B$ be finite sets of positive integers with $|A|=|B|=s$. Suppose that $|A\cap\sg{I}|\ge|I|$ for every nonempty subset $I\subseteq B$. Then $S$ contains a regular sequence of $s$ homogeneous polynomials whose degrees are the elements of $A$. Consequently $P_{A,B}(q)$ is the Hilbert series of a finite-dimensional graded algebra, and $P_{A,B}(q)\in\Zp[q]$.
 \end{proposition}
 
-This is the case $|A|=|B|$ of \cite[Propositions~3.3 and~3.6]{GLY}. Everything that follows is devoted to the hypothesis of Proposition~\ref{prop:GLY}.
+This is the case $|A|=|B|$ of \cite[Propositions~3.3 and~3.6]{GLY}. The remainder of the paper is devoted to verifying its hypothesis.
 
-\subsection{Theorem~\ref{thm:main} from Theorem~\ref{thm:semigroup}}\label{subsec:reduction}
+\subsection{Theorem~\ref{thm:main} follows from Theorem~\ref{thm:semigroup}}\label{subsec:reduction}
 \begin{proof}[Proof of Theorem~\ref{thm:main}, assuming Theorem~\ref{thm:semigroup}]
-Since $\gauss{n}{k}=\gauss{n}{n-k}$, we may replace $k$ by $\min(k,n-k)$ and $\ell$ by $\min(\ell,n-\ell)$; afterwards $0\le k,\ell\le n/2$. The polynomial $\gauss{n}{k}$ has degree $k(n-k)$, which is strictly increasing in $k$ on $0\le k\le n/2$.
+Since $\gauss{n}{k}=\gauss{n}{n-k}$, we may replace $k$ by $\min(k,n-k)$ and $\ell$ by $\min(\ell,n-\ell)$, and assume $0\le k,\ell\le n/2$. On this range the degree $k(n-k)$ of $\gauss nk$ is strictly increasing in $k$.
 \begin{itemize}[leftmargin=2em]
-\item If $k<\ell$, the numerator of $Q_{n,k,\ell}$ has smaller degree than its denominator, so this nonzero rational function is not a polynomial and there is nothing to prove.
+\item If $k<\ell$, the numerator of $Q_{n,k,\ell}$ has smaller degree than the denominator, so $Q_{n,k,\ell}$ is not a polynomial and there is nothing to prove.
 \item If $k=\ell$, then $Q_{n,k,\ell}=1$.
-\item If $\ell=0<k$, then $Q_{n,k,\ell}=\gauss{n}{k}$. Its coefficients are nonnegative by induction on $n$ from the $q$-Pascal rule $\gauss{n}{k}=\gauss{n-1}{k-1}+q^k\gauss{n-1}{k}$ for $0<k<n$, with $\gauss{n}{0}=\gauss{n}{n}=1$.
-\item In the remaining case $1\le\ell<k\le n/2$, we have $Q_{n,k,\ell}=P_{A,B}$ with $A,B$ as in \eqref{eq:AB}. Theorem~\ref{thm:semigroup} gives the hypothesis of Proposition~\ref{prop:GLY}, which gives $Q_{n,k,\ell}\in\Zp[q]$.\qedhere
+\item If $\ell=0<k$, then $Q_{n,k,\ell}=\gauss nk$, whose coefficients are nonnegative. (This follows by induction on $n$ from the identity $\gauss{n}{k}=\gauss{n-1}{k-1}+q^k\gauss{n-1}{k}$ for $0<k<n$, together with $\gauss{n}{0}=\gauss{n}{n}=1$.)
+\item In the remaining case $1\le\ell<k\le n/2$ we have $Q_{n,k,\ell}=P_{A,B}$ with $A,B$ as in \eqref{eq:AB}. Theorem~\ref{thm:semigroup} supplies the hypothesis of Proposition~\ref{prop:GLY}, which gives $Q_{n,k,\ell}\in\Zp[q]$.\qedhere
 \end{itemize}
 \end{proof}
 
-\subsection{At most three generators}
-The next lemmas deal with sets $I$ of one, two or three generators, for an arbitrary interval $A$.
+%======================================================================
+\section{Tools from additive number theory}\label{sec:tools}
+%======================================================================
+
+\subsection{Two coprime generators}
+The following facts about sums of two coprime integers go back to Sylvester. We include the short proofs.
 
 \begin{lemma}\label{lem:twogen}
 Let $u$ and $v$ be coprime positive integers.
@@ -154,210 +179,233 @@ Let $u$ and $v$ be coprime positive integers.
 \end{lemma}
 
 \begin{proof}
-Given an integer $z$, choose $\alpha\in\{0,\dots,v-1\}$ with $\alpha u\equiv z\pmod v$ and write $z=\alpha u+\beta v$ with $\beta\in\Z$. Then $z\in\sg{u,v}$ if $\beta\ge0$.
+Let $z$ be an integer. Since $\gcd(u,v)=1$, there is a unique $\alpha\in\{0,1,\dots,v-1\}$ with $\alpha u\equiv z\pmod v$, and then $z=\alpha u+\beta v$ for some $\beta\in\Z$. If $\beta\ge0$, then $z\in\sg{u,v}$.
 
-(i) If $z>uv-u-v$, then $\beta v=z-\alpha u\ge z-(v-1)u>-v$, so $\beta\ge0$.
+(i) If $z>uv-u-v$, then $\beta v=z-\alpha u\ge z-(v-1)u>-v$, so $\beta>-1$, that is, $\beta\ge0$.
 
-(ii) If $z\notin\sg{u,v}$, then $\beta<0$, and
-$uv-z=(v-\alpha)u+(-\beta)v$ has both coefficients positive, so $uv-z\in\sg{u,v}$. Adding the nonnegative multiple $N-uv$ of $uv$ shows $N-z\in\sg{u,v}$.
+(ii) Suppose $z\notin\sg{u,v}$, so that $\beta<0$. Then $uv-z=(v-\alpha)u+(-\beta)v$ with both coefficients positive, so $uv-z\in\sg{u,v}$. Adding the multiple $N-uv\in\sg{u,v}$ shows $N-z\in\sg{u,v}$.
 \end{proof}
-
-\begin{lemma}\label{lem:extra}
-Let $u,v,G,W$ be positive integers with $\gcd(u,v)=\gcd(G,W)=1$ and $G\ge2$. Suppose that $N$ is a positive multiple of $uv$, that $\varepsilon\in\{-1,1\}$, and that $WD=N+\varepsilon$ for some positive integer $D$. Then $\sg{Gu,Gv,W}$ contains an integer strictly between $GN$ and $G(N+\varepsilon)$.
-\end{lemma}
-
-\begin{proof}
-Since $\gcd(G,W)=1$ and $G\ge2$, the remainder $\rho=W\bmod G$ satisfies $1\le\rho\le G-1$. Put $z=\lfloor W/G\rfloor$ if $\varepsilon=1$ and $z=\lceil W/G\rceil$ if $\varepsilon=-1$. As $1\le W\le N+\varepsilon$ and $N\ge1$, we have $0\le z\le N$. Consider
-\[
-C_1=W+G(N-z),\qquad C_2=(GD-1)W+Gz .
-\]
-Using $W=Gz+\rho$ when $\varepsilon=1$ and $W=Gz-(G-\rho)$ when $\varepsilon=-1$, together with $GDW=G(N+\varepsilon)$, one finds
-\[
-(C_1,C_2)=\begin{cases}(GN+\rho,\ GN+G-\rho),&\varepsilon=1,\\ (GN-G+\rho,\ GN-\rho),&\varepsilon=-1.\end{cases}
-\]
-In both cases $C_1$ and $C_2$ lie strictly between $GN$ and $G(N+\varepsilon)$. By Lemma~\ref{lem:twogen}(ii), either $N-z$ or $z$ lies in $\sg{u,v}$. In the first case $G(N-z)\in\sg{Gu,Gv}$ and so $C_1\in\sg{Gu,Gv,W}$; in the second, $Gz\in\sg{Gu,Gv}$ and, since $GD-1\ge1$, $C_2\in\sg{Gu,Gv,W}$.
-\end{proof}
-
-\begin{lemma}\label{lem:three}
-Let $I$ be a set of at most three positive integers and let $A=\ints{L}{U}$ be an interval of positive integers satisfying \eqref{eq:divI}. Then $|A\cap\sg{I}|\ge|I|$.
-\end{lemma}
-
-\begin{proof}
-Write $R=A\cap\sg{I}$. For a single generator the claim is \eqref{eq:divI} with $d$ equal to that generator.
-
-\emph{Two generators.} Let $I=\{u,v\}$ and suppose $|R|\le1$. Each of $u,v$ has a multiple in $A$, and both multiples lie in $R$, so they coincide: there is a common multiple $M$ of $u$ and $v$ in $A$. Put $s=\min(u,v)$ and $g=\gcd(u,v)$. We claim $L>M-s$. If $M-s\le0$ this holds because $L\ge1$; otherwise $M-s$ is a positive multiple of $s$, hence represented, and if it were $\ge L$ then $M-s$ and $M$ would be two elements of $R$. Hence
-\[
-L>M-s\ \ge\ \lcm(u,v)-s\ >\ \lcm(u,v)-u-v .
-\]
-Now let $x\in A\cap g\Z$. Then $x/g>\frac ug\cdot\frac vg-\frac ug-\frac vg$, so Lemma~\ref{lem:twogen}(i), applied to the coprime pair $u/g,v/g$, gives $x/g\in\sg{u/g,v/g}$ and $x\in\sg{u,v}$. Thus $A\cap g\Z\subseteq R$, while \eqref{eq:divI} with $d=g$ gives $|A\cap g\Z|\ge|I\cap g\Z|=2$. This contradicts $|R|\le1$.
-
-\emph{Three generators.} Let $I=\{u,v,w\}$ and suppose $|R|\le2$. The three generators have multiples in $A$, all lying in $R$, so two of these multiples coincide. Relabel so that $M\in A$ is a common multiple of $u$ and $v$, and put $s=\min(u,v)$, $g=\gcd(u,v)$. As before, $L>M-2s$: otherwise $M-2s$, $M-s$, $M$ would be three positive represented integers in $A$ (if $M-2s\le0$ the inequality is automatic). Since $2s\le u+v$,
-\[
-L>M-2s\ \ge\ \lcm(u,v)-2s\ \ge\ \lcm(u,v)-u-v,
-\]
-and as before every element of $A\cap g\Z$ is represented. By \eqref{eq:divI} there are at least two such elements, so
-\begin{equation}\label{eq:twoleft}
-R=A\cap g\Z=\{x,y\},\qquad y-x=g ,
-\end{equation}
-the last equality because $A$ is an interval and contains exactly two multiples of $g$. Note that $M\in\{x,y\}$.
-
-Suppose first that $w\mid M$. Then the same argument applies to the pairs $(u,w)$ and $(v,w)$: each of $\gcd(u,w)$ and $\gcd(v,w)$ has exactly the two multiples $x,y$ in $A$. Such a common divisor divides $y-x=g$, and it cannot be a proper divisor of $g$, since then $x$ plus that divisor would be a third multiple in $A$. So $\gcd(u,w)=\gcd(v,w)=g$, and $g$ divides $u$, $v$ and $w$. Then $|I\cap g\Z|=3>2=|A\cap g\Z|$, contradicting \eqref{eq:divI}.
-
-Suppose next that $w\nmid M$. The multiple of $w$ in $A$ lies in $R$, so it is the other element of $\{x,y\}$; call it $M'=M+\varepsilon g$ with $\varepsilon\in\{-1,1\}$. Put
-\[
-h=\gcd(g,w),\quad G=g/h,\quad u_0=u/g,\quad v_0=v/g,\quad W=w/h .
-\]
-If $G=1$ then $g\mid w$, and we get the same contradiction as before. Otherwise $G\ge2$, and $\gcd(u_0,v_0)=\gcd(G,W)=1$. Write $M/h=GN$ with $N=M/g$; since $\lcm(u,v)=gu_0v_0$ divides $M$, $N$ is a positive multiple of $u_0v_0$. From $w\mid M'$ we get $W\mid G(N+\varepsilon)$, hence $W\mid N+\varepsilon$, and $N+\varepsilon=M'/g\ge1$. Lemma~\ref{lem:extra}, with $Gu_0=u/h$ and $Gv_0=v/h$, gives an element of $\sg{u/h,v/h,w/h}$ strictly between $M/h$ and $M'/h$. Multiplying by $h$ gives a represented integer strictly between $M$ and $M'$; it lies in the interval $A$, so $|R|\ge3$, a contradiction.
-\end{proof}
-
-\section{Counting modulo the least generator}\label{sec:least}
 
 \subsection{Sumsets and Kneser's theorem}
-Let $\Gamma$ be a finite abelian group, written additively. For subsets $X,Y\subseteq\Gamma$ the \emph{sumset} is $X+Y=\{x+y:x\in X,\ y\in Y\}$, and for $j\ge1$ we write $jX=X+\dots+X$ ($j$ copies). This is a set of sums, \emph{not} the dilate $\{jx:x\in X\}$. For $g\in\Gamma$ we write $X+g=\{x+g:x\in X\}$. The \emph{stabilizer} of $X$ is the subgroup
+Let $\Gamma$ be a finite abelian group, written additively. For subsets $X,Y\subseteq\Gamma$ the \emph{sumset} is $X+Y=\{x+y:\ x\in X,\ y\in Y\}$, and for an integer $j\ge1$ we write $jX=X+X+\dots+X$ ($j$ summands). Note that $jX$ is a set of sums of $j$ elements of $X$, not the set of multiples $\{jx:x\in X\}$. For $g\in\Gamma$ we write $X+g=\{x+g:x\in X\}$. The \emph{stabilizer} of $X$ is the subgroup
 \[
-\Stab(X)=\{g\in\Gamma:\ X+g=X\};
+\Stab(X)=\{g\in\Gamma:\ X+g=X\}.
 \]
-$X$ is a union of cosets of $\Stab(X)$. Kneser's addition theorem \cite{DeVos} states that for nonempty $X,Y\subseteq\Gamma$, with $H=\Stab(X+Y)$,
-\begin{equation}\label{eq:kneser}
+Every set is a union of cosets of its stabilizer.
+
+\begin{theorem}[Kneser \cite{Kneser}; see also \cite{DeVos}]\label{thm:kneser}
+Let $X,Y$ be nonempty subsets of $\Gamma$ and let $H=\Stab(X+Y)$. Then
+\[
 |X+Y|\ \ge\ |X+H|+|Y+H|-|H| .
-\end{equation}
-We need two consequences.
+\]
+In particular, if $\Stab(X+Y)$ is trivial, then $|X+Y|\ge|X|+|Y|-1$.
+\end{theorem}
+
+We use Kneser's theorem through the following two lemmas.
 
 \begin{lemma}\label{lem:kneser}
-Let $T\subseteq\Gamma$ be a set containing $0$, let $\tau\ge2$, and put $H=\Stab(\tau T)$, $h=|H|$. Let $\gamma$ be the number of cosets of $H$ that meet $T$. Then $T+H\subseteq\tau T$ and
+Let $T\subseteq\Gamma$ be a set with $0\in T$, let $\nu\ge2$ be an integer, put $H=\Stab(\nu T)$ and $h=|H|$, and let $\gamma$ be the number of cosets of $H$ that meet $T$. Then $T+H\subseteq\nu T$ and
 \[
-|\tau T|\ \ge\ (\tau\gamma-\tau+1)\,h .
+|\nu T|\ \ge\ (\nu\gamma-\nu+1)\,h .
 \]
-In particular $\tau T$ is the union of at least $\tau\gamma-\tau+1$ cosets of $H$, at least $(\tau-1)(\gamma-1)$ of which do not meet $T$.
+In other words, $\nu T$ is a union of at least $\nu\gamma-\nu+1$ cosets of $H$; exactly $\gamma$ of them meet $T$, and at least $(\nu-1)(\gamma-1)$ of them do not.
 \end{lemma}
 
 \begin{proof}
-Since $0\in T$, we have $T\subseteq\tau T$; as $\tau T$ is a union of cosets of $H$, also $T+H\subseteq\tau T$. Pass to the quotient group $\Gamma/H$ and let $\overline{T}$ be the image of $T$, a set with $\gamma$ elements. The stabilizer of $\tau\overline T$ is trivial. So is the stabilizer of each $j\overline T$ with $1\le j\le\tau$: if $g+j\overline T=j\overline T$ then $g+\tau\overline T=\tau\overline T$. For sets with trivial stabilizer, \eqref{eq:kneser} reads $|X+Y|\ge|X|+|Y|-1$, so $|(j+1)\overline T|\ge|j\overline T|+\gamma-1$ and by induction $|\tau\overline T|\ge\tau\gamma-\tau+1$. Finally $|\tau T|=h\,|\tau\overline T|$. Of these cosets, exactly $\gamma$ meet $T$.
+Since $0\in T$, every sum of one element of $T$ and $\nu-1$ zeros lies in $\nu T$, so $T\subseteq\nu T$. As $\nu T$ is a union of cosets of $H$, it contains $T+H$.
+
+Let $\pi:\Gamma\to\Gamma/H$ be the quotient map and $\overline T=\pi(T)$, a set with $\gamma$ elements. Then $\pi(jT)=j\overline T$ for every $j\ge1$, and $|\nu T|=h\,|\nu\overline T|$ because $\nu T$ is a union of cosets of $H$. The stabilizer of $\nu\overline T$ in $\Gamma/H$ is trivial: if $\pi(g)+\nu\overline T=\nu\overline T$, then $g+\nu T=\nu T$, so $g\in H$. For $1\le j\le\nu$ the stabilizer of $j\overline T$ is trivial as well, because $g'+j\overline T=j\overline T$ implies $g'+\nu\overline T=g'+j\overline T+(\nu-j)\overline T=\nu\overline T$. Applying the last statement of Theorem~\ref{thm:kneser} to $X=j\overline T$ and $Y=\overline T$ (with $(j+1)\overline T$ having trivial stabilizer) gives $|(j+1)\overline T|\ge|j\overline T|+\gamma-1$ for $1\le j<\nu$. By induction $|\nu\overline T|\ge\nu\gamma-\nu+1$, and multiplying by $h$ gives the bound.
 \end{proof}
 
 \begin{lemma}\label{lem:pigeon}
-Let $H\le\Gamma$ be a subgroup, $C,D$ cosets of $H$, and $X\subseteq C$, $Y\subseteq D$ with $|X|+|Y|>|H|$. Then $X+Y=C+D$.
+Let $H$ be a subgroup of $\Gamma$, let $C$ and $D$ be cosets of $H$, and let $X\subseteq C$, $Y\subseteq D$ satisfy $|X|+|Y|>|H|$. Then $X+Y=C+D$.
 \end{lemma}
 
 \begin{proof}
-Let $z\in C+D$. The set $z-X=\{z-x:x\in X\}$ lies in $D$ and has $|X|$ elements; since $|X|+|Y|>|D|$, it meets $Y$, so $z\in X+Y$.
+Clearly $X+Y\subseteq C+D$. Let $z\in C+D$. The set $z-X=\{z-x:x\in X\}$ is contained in the coset $D$ and has $|X|$ elements. Since $|z-X|+|Y|>|H|=|D|$, the sets $z-X$ and $Y$ intersect, and so $z\in X+Y$.
 \end{proof}
 
-\subsection{Setting}
-Throughout this section, $I$ is a nonempty finite set of positive integers, with least element $a$, greatest element $b$, and $m=|I|$ elements. Let $A=\ints{L}{U}$ be an interval with $r=U-L+1$ elements, and assume
-\begin{equation}\label{eq:sec3hyp}
-L>b,\qquad U\ge 2b,\qquad r\ge b-a+1,
-\end{equation}
-together with \eqref{eq:divI}. Note that $L=U-r+1\ge 2b-r+1$. Put $R=A\cap\sg{I}$. The goal of the section is Proposition~\ref{prop:least}.
+%======================================================================
+\section{Generating sets with at most three elements}\label{sec:small}
+%======================================================================
 
-We work in $\Gamma=\Z/a\Z$. Let $T\subseteq\Gamma$ be the set of residues modulo $a$ of the elements of $I$; it contains $0$ because $a\in I$. A residue class modulo $a$ is \emph{occupied} if it meets $T$, that is, if it contains a generator. Put
+In this section $A=\ints{L}{U}$ is an arbitrary interval of positive integers and $I$ a set of positive integers; we only assume the inequalities \eqref{eq:divI}. We write $R=A\cap\sg{I}$ for the set of represented elements of $A$.
+
+\begin{lemma}\label{lem:extra}
+Let $u,v,G,W$ be positive integers with $\gcd(u,v)=\gcd(G,W)=1$ and $G\ge2$. Let $N$ be a positive multiple of $uv$, let $\varepsilon\in\{-1,1\}$, and suppose that $W$ divides $N+\varepsilon$. Then $\sg{Gu,Gv,W}$ contains an integer strictly between $GN$ and $G(N+\varepsilon)$.
+\end{lemma}
+
+\begin{proof}
+Write $N+\varepsilon=WD$ with $D\in\N$. Since $\gcd(G,W)=1$ and $G\ge2$, the remainder $\rho=W\bmod G$ satisfies $1\le\rho\le G-1$. Put $z=\lfloor W/G\rfloor$ if $\varepsilon=1$ and $z=\lceil W/G\rceil$ if $\varepsilon=-1$; thus $W=Gz+\rho$ in the first case and $W=Gz-(G-\rho)$ in the second. Since $1\le W\le N+\varepsilon$ and $N\ge1$, we have $0\le z\le N$. Consider the two integers
 \[
-H=\Stab(2T),\quad h=|H|,\quad d=a/h,\quad c=|T|,
+C_1=W+G(N-z),\qquad C_2=(GD-1)W+Gz .
 \]
-let $\gamma$ be the number of cosets of $H$ that meet $T$ (the \emph{occupied cosets}), and let $\eta=\gamma h-c\ge0$ be the number of elements of $T+H$ that are not in $T$. The cosets of $H$ in $\Z/a\Z$ are exactly the residue classes modulo $d$; in particular, an integer lies in the coset $H$ itself if and only if it is a multiple of $d$. By Lemma~\ref{lem:kneser} with $\tau=2$, the set $2T$ contains the $\gamma$ occupied cosets and at least $\gamma-1$ further cosets.
+Using $GDW=G(N+\varepsilon)$ one computes
+\[
+(C_1,C_2)=\begin{cases}(GN+\rho,\ GN+G-\rho),&\varepsilon=1,\\ (GN-G+\rho,\ GN-\rho),&\varepsilon=-1.\end{cases}
+\]
+In both cases $C_1$ and $C_2$ lie strictly between $GN$ and $G(N+\varepsilon)$, because $1\le\rho\le G-1$. By Lemma~\ref{lem:twogen}(ii), one of $N-z$ and $z$ lies in $\sg{u,v}$. If $N-z\in\sg{u,v}$, then $G(N-z)\in\sg{Gu,Gv}$ and therefore $C_1\in\sg{Gu,Gv,W}$. If $z\in\sg{u,v}$, then $Gz\in\sg{Gu,Gv}$, and since $GD-1\ge1$ also $C_2\in\sg{Gu,Gv,W}$.
+\end{proof}
 
-Two simple facts are used repeatedly.
+\begin{proposition}\label{prop:three}
+Let $A=\ints{L}{U}$ be an interval of positive integers and $I$ a set of at most three positive integers satisfying \eqref{eq:divI}. Then $|A\cap\sg{I}|\ge|I|$.
+\end{proposition}
+
+\begin{proof}
+\emph{One generator.} If $I=\{u\}$, the claim is \eqref{eq:divI} for $d=u$.
+
+\emph{Two generators.} Let $I=\{u,v\}$ and suppose, for a contradiction, that $|R|\le1$. Both $u$ and $v$ have a multiple in $A$, and both multiples belong to $R$, so they coincide: there is a common multiple $M$ of $u$ and $v$ in $A$. Put $s=\min(u,v)$ and $g=\gcd(u,v)$. We claim that $L>M-s$. This is clear if $M-s\le0$. Otherwise $M-s$ is a positive multiple of $s$, hence represented, and $M-s\ge L$ would give two elements $M-s$ and $M$ of $R$. Therefore
+\[
+L\ >\ M-s\ \ge\ \lcm(u,v)-s\ >\ \lcm(u,v)-u-v .
+\]
+Now let $x\in A\cap g\Z$. Then $x\ge L$, and dividing by $g$ gives $x/g>\frac ug\cdot\frac vg-\frac ug-\frac vg$. Lemma~\ref{lem:twogen}(i), applied to the coprime integers $u/g$ and $v/g$, gives $x/g\in\sg{u/g,v/g}$, so $x\in\sg{u,v}$. Hence $A\cap g\Z\subseteq R$. But \eqref{eq:divI} with $d=g$ gives $|A\cap g\Z|\ge|I\cap g\Z|=2$, contradicting $|R|\le1$.
+
+\emph{Three generators.} Let $I=\{u,v,w\}$ and suppose, for a contradiction, that $|R|\le2$. The three generators have multiples in $A$, all lying in $R$, so two of these multiples coincide. Relabel so that $M\in A$ is a common multiple of $u$ and $v$, and put $s=\min(u,v)$ and $g=\gcd(u,v)$. Exactly as before we find $L>M-2s$, since otherwise $M-2s$, $M-s$ and $M$ would be three elements of $R$ (if $M-2s\le0$ the inequality holds trivially). Since $2s\le u+v$,
+\[
+L\ >\ M-2s\ \ge\ \lcm(u,v)-2s\ \ge\ \lcm(u,v)-u-v,
+\]
+and as before every element of $A\cap g\Z$ is represented. By \eqref{eq:divI} with $d=g$ there are at least two such elements, so
+\begin{equation}\label{eq:twoleft}
+R=A\cap g\Z=\{x,y\}\quad\text{with}\quad y-x=g ;
+\end{equation}
+the last equality holds because $A$ is an interval containing exactly two multiples of $g$, which must then be consecutive multiples. Note that $M\in\{x,y\}$.
+
+Suppose first that $w$ divides $M$. Then $M$ is also a common multiple of $u$ and $w$, and of $v$ and $w$, so the argument just given applies to these pairs as well. It shows that $\gcd(u,w)$ has exactly the two multiples $x$ and $y$ in $A$; in particular $\gcd(u,w)$ divides $y-x=g$. It cannot be a proper divisor of $g$, since then $x+\gcd(u,w)$ would be a third multiple of $\gcd(u,w)$ in $A$. So $\gcd(u,w)=g$, and $g$ divides $w$. Then $|I\cap g\Z|=3>2=|A\cap g\Z|$, contradicting \eqref{eq:divI}.
+
+Suppose next that $w$ does not divide $M$. The multiple of $w$ in $A$ lies in $R=\{x,y\}$, so it is the other element; write it $M'=M+\varepsilon g$ with $\varepsilon\in\{-1,1\}$. Put
+\[
+h=\gcd(g,w),\quad G=g/h,\quad u_0=u/g,\quad v_0=v/g,\quad W=w/h .
+\]
+If $G=1$ then $g$ divides $w$ and we obtain the same contradiction as before. So assume $G\ge2$. Then $\gcd(u_0,v_0)=1$ and $\gcd(G,W)=1$. Put $N=M/g$; since $\lcm(u,v)=gu_0v_0$ divides $M$, $N$ is a positive multiple of $u_0v_0$, and $M/h=GN$. Since $w$ divides $M'=g(N+\varepsilon)$, $W$ divides $G(N+\varepsilon)$ and hence divides $N+\varepsilon$, which is positive because $M'\ge L>0$. Lemma~\ref{lem:extra}, applied with $u_0,v_0,G,W,N,\varepsilon$, gives an element of $\sg{Gu_0,Gv_0,W}=\sg{u/h,v/h,w/h}$ strictly between $GN=M/h$ and $G(N+\varepsilon)=M'/h$. Multiplying by $h$ gives an integer in $\sg{u,v,w}$ strictly between $M$ and $M'$. It lies in the interval $A$ and is different from $x$ and $y$, so $|R|\ge3$, a contradiction.
+\end{proof}
+
+%======================================================================
+\section{Counting modulo the least generator}\label{sec:least}
+%======================================================================
+
+\subsection{Hypotheses and notation}
+Throughout this section $I$ is a nonempty finite set of positive integers with least element $a$, greatest element $b$ and $m=|I|$ elements, and $A=\ints{L}{U}$ is an interval with $r=U-L+1$ elements. We assume \eqref{eq:divI} and
+\begin{equation}\label{eq:sec3hyp}
+L>b,\qquad U\ge 2b,\qquad b-a+1\le r,\qquad a\le r .
+\end{equation}
+Then $L=U-r+1\ge2b-r+1$. As before $R=A\cap\sg{I}$. The aim of the section is Proposition~\ref{prop:least}, which states that $|R|\ge m$.
+
+We work in the group $\Gamma=\Z/a\Z$ of residue classes modulo $a$. Let $T\subseteq\Gamma$ be the set of residues modulo $a$ of the elements of $I$. Since $a\in I$, we have $0\in T$. A residue class modulo $a$ is \emph{occupied} if it belongs to $T$, that is, if it contains a generator. Put
+\[
+H=\Stab(2T),\qquad h=|H|,\qquad d=a/h,\qquad c=|T|,
+\]
+let $\gamma$ be the number of cosets of $H$ that meet $T$ (the \emph{occupied cosets}), and let $\eta=\gamma h-c\ge0$ be the number of elements of $T+H$ that do not belong to $T$. The subgroup $H$ of $\Z/a\Z$ consists of the residues of the multiples of $d$, and so the cosets of $H$ are exactly the residue classes modulo $d$. In particular, an integer has its residue in $H$ if and only if it is a multiple of $d$. By Lemma~\ref{lem:kneser} with $\nu=2$, the set $2T$ is the union of the $\gamma$ occupied cosets and of at least $\gamma-1$ further cosets of $H$.
+
+The following two observations are used repeatedly.
 \begin{enumerate}[label=(F\arabic*), leftmargin=2.8em]
-\item\label{F1} \emph{Every element of $A$ in an occupied residue class modulo $a$ is represented.} If $x\in A$ and $x\equiv y\pmod a$ with $y\in I$, then $x>b\ge y$, so $x=y+ja$ with $j\ge1$.
-\item\label{F2} \emph{If $r\ge a$, then every residue class in $2T$ contains an element of $R$.} Such a class contains a sum $y+y'$ of two generators, and $y+y'\le 2b\le U$. Since $r\ge a$, the largest integer $\le U$ in the class lies in $A$; it is at least $y+y'$, so it equals $y+y'+ja$ with $j\ge0$.
+\item\label{F1} \emph{Every element of $A$ in an occupied residue class modulo $a$ is represented.} Indeed, if $x\in A$ and $x\equiv y\pmod a$ with $y\in I$, then $x>b\ge y$, so $x=y+ja$ with $j\ge1$, and $a\in I$.
+\item\label{F2} \emph{Every residue class modulo $a$ that belongs to $2T$ contains an element of $R$.} Such a class contains a sum $y+y'$ of two generators, and $y+y'\le 2b\le U$. Since $A$ contains at least $a$ consecutive integers ending at $U$, the largest integer $x\le U$ in the class lies in $A$, and $x\ge y+y'$; so $x=y+y'+ja$ with $j\ge0$ is represented.
 \end{enumerate}
 
 \subsection{Long intervals}
 \begin{lemma}\label{lem:long}
-Under \eqref{eq:sec3hyp} and \eqref{eq:divI}, if $r\ge 2a$ then $|R|\ge m$.
+Assume \eqref{eq:divI} and \eqref{eq:sec3hyp}. If $r\ge 2a$, then $|R|\ge m$.
 \end{lemma}
 
 \begin{proof}
-Put $s=\lfloor r/a\rfloor\ge2$, so that every residue class modulo $a$ has at least $s$ elements in $A$. For $j\in T$ let $m_j$ be the number of generators in the class $j$. These lie in $\ints{a}{b}$, an interval with at most $r$ elements, so $m_j\le\lceil r/a\rceil\le s+1$. Define
+Put $s=\lfloor r/a\rfloor\ge2$. Every residue class modulo $a$ has at least $s$ elements in $A$. For $j\in T$ let $m_j$ be the number of generators in the class $j$. The generators lie in $\ints{a}{b}$, an interval of at most $r$ integers, so $m_j\le\lceil r/a\rceil\le s+1$. Define
 \[
-\delta_j=s+1-m_j\ \ge0,\qquad \Delta=\sum_{j\in T}\delta_j,
+\delta_j=s+1-m_j\ \ge0\quad(j\in T),\qquad \Delta=\sum_{j\in T}\delta_j,
 \]
-so $m=(s+1)c-\Delta$. By \ref{F1} each occupied class contributes at least $s$ elements of $R$, and by \ref{F2} each class in $2T\setminus T$ contributes at least one. Therefore, by Lemma~\ref{lem:kneser},
+so that $m=(s+1)c-\Delta$. By \ref{F1}, each occupied class contains at least $s$ elements of $R$, and by \ref{F2} each class in $2T\setminus T$ contains at least one. Together with Lemma~\ref{lem:kneser} this gives
 \[
 |R|\ \ge\ sc+(|2T|-c)\ \ge\ (s-1)c+(2\gamma-1)h .
 \]
-Suppose, for a contradiction, that $|R|<m$. Substituting $c=\gamma h-\eta$ gives
+Suppose, for a contradiction, that $|R|<m$. Substituting $m=(s+1)c-\Delta$ and $c=\gamma h-\eta$ into $(s-1)c+(2\gamma-1)h<m$ gives
 \begin{equation}\label{eq:longdef}
 2\eta+\Delta<h .
 \end{equation}
 
-\emph{Step 1: every element of $A$ whose residue modulo $a$ lies in $H$ is represented.} Let $\eta_0=h-|T\cap H|$ be the number of elements of $H$ missing from $T$, and $\Delta_0=\sum_{j\in T\cap H}\delta_j$; then $\eta_0\le\eta$ and $\Delta_0\le\Delta$. Fix $z\in H$. As $x$ runs over $T\cap H$, the element $z-x$ runs over $h-\eta_0$ elements of $H$, of which at most $\eta_0$ are missing from $T$. So there are at least $h-2\eta_0$ ordered pairs $(x,y)\in(T\cap H)^2$ with $x+y=z$. Over these pairs, the sum of $\delta_x+\delta_y$ is at most $2\Delta_0$, because each $x$ occurs at most once as a first and once as a second coordinate. By \eqref{eq:longdef}, $\Delta_0<h-2\eta\le h-2\eta_0$, so the average of $\delta_x+\delta_y$ over the pairs is less than $2$, and some pair has $\delta_x+\delta_y\le1$.
+\emph{Step 1: every element of $A$ whose residue modulo $a$ lies in $H$ is represented.} Let $\eta_0=h-|T\cap H|$ be the number of elements of $H$ not in $T$, and let $\Delta_0=\sum_{j\in T\cap H}\delta_j$. Then $\eta_0\le\eta$ (because $H$ is an occupied coset) and $\Delta_0\le\Delta$. Fix $z\in H$. As $x$ runs over $T\cap H$, the element $z-x$ runs over $h-\eta_0$ distinct elements of $H$, of which at most $\eta_0$ are not in $T$. Hence there are at least $h-2\eta_0$ ordered pairs $(x,y)\in(T\cap H)^2$ with $x+y=z$. Each $x\in T\cap H$ occurs at most once as a first coordinate and at most once as a second coordinate of such a pair, so the sum of $\delta_x+\delta_y$ over these pairs is at most $2\Delta_0$. By \eqref{eq:longdef}, $\Delta_0<h-2\eta\le h-2\eta_0$, so there are more than $\Delta_0$ pairs and the average of $\delta_x+\delta_y$ over them is less than $2$. Thus some pair has $\delta_x+\delta_y\le1$.
 
-For $j\in T$ let $g_j$ be the least generator in the class $j$. The $m_j$ generators in that class are at most $b$ and differ by multiples of $a$, so $g_j\le b-(m_j-1)a=b-sa+\delta_ja$. For the chosen pair,
+For $j\in T$ let $g_j$ be the least generator in the class $j$. The $m_j$ generators in this class are at most $b$ and differ by multiples of $a$, so $g_j\le b-(m_j-1)a=b-sa+\delta_ja$. For the pair just found,
 \[
 g_x+g_y\ \le\ 2b-(2s-1)a\ \le\ 2b-(s+1)a\ <\ 2b-r\ <\ L,
 \]
-using $s\ge2$, $(s+1)a>r$ and $L\ge2b-r+1$. Every element of $A$ congruent to $z$ modulo $a$ is therefore $g_x+g_y$ plus a nonnegative multiple of $a$, and so is represented.
+using $s\ge2$, $(s+1)a>r$ and $L\ge2b-r+1$. Hence every element of $A$ congruent to $z$ modulo $a$ equals $g_x+g_y$ plus a nonnegative multiple of $a$, and is represented.
 
-\emph{Step 2: counting.} We compare, coset by coset of $H$, the number of elements of $R$ with the number of generators.
+\emph{Step 2: counting coset by coset.} For each coset of $H$ we compare the number of elements of $R$ in it with the number of generators in it.
 \begin{itemize}[leftmargin=2em]
-\item The coset $H$ consists of the multiples of $d$. By Step~1 all of $A\cap d\Z$ is represented, and \eqref{eq:divI} gives $|A\cap d\Z|\ge|I\cap d\Z|$: this coset contributes at least as many elements of $R$ as it contains generators.
-\item Let $C\neq H$ be an occupied coset with $c_C$ occupied classes. Since $C\subseteq 2T$, \ref{F1} and \ref{F2} give at least $sc_C+(h-c_C)$ elements of $R$ in $C$, while $C$ contains at most $(s+1)c_C$ generators. The shortfall is at most $2c_C-h\le h$.
-\item Each of the at least $\gamma-1$ cosets of $2T$ that are not occupied contributes at least $h$ elements of $R$ (one per residue class, by \ref{F2}) and no generators.
+\item The coset $H$ consists of the residues of multiples of $d$. By Step~1 all of $A\cap d\Z$ is represented, and \eqref{eq:divI} gives $|A\cap d\Z|\ge|I\cap d\Z|$. So this coset contains at least as many elements of $R$ as generators.
+\item Let $C\neq H$ be an occupied coset containing $c_C$ occupied classes. Since $C\subseteq T+H\subseteq 2T$, observations \ref{F1} and \ref{F2} give at least $sc_C+(h-c_C)$ elements of $R$ in $C$, while $C$ contains at most $(s+1)c_C$ generators. The shortfall is at most $2c_C-h\le h$.
+\item Each of the at least $\gamma-1$ cosets of $H$ contained in $2T$ that are not occupied contains at least $h$ elements of $R$ (one in each of its residue classes, by \ref{F2}) and no generators.
 \end{itemize}
-The $\gamma-1$ shortfalls, each at most $h$, are covered by the contributions of the unoccupied cosets. Hence $|R|\ge m$, a contradiction.
+The at most $\gamma-1$ shortfalls, each at most $h$, are compensated by the unoccupied cosets. Hence $|R|\ge m$, a contradiction.
 \end{proof}
 
 \subsection{Short intervals}
 \begin{lemma}\label{lem:short}
-Under \eqref{eq:sec3hyp} and \eqref{eq:divI}, if $a\le r<2a$ then $|R|\ge m$.
+Assume \eqref{eq:divI} and \eqref{eq:sec3hyp}. If $r<2a$, then $|R|\ge m$.
 \end{lemma}
 
 \begin{proof}
-The generators lie in an interval of at most $r<2a$ integers, so each occupied class modulo $a$ contains one or two of them. Let $P\subseteq T$ be the set of classes containing two, and $p=|P|$; thus $m=c+p$.
+The generators lie in an interval of at most $r<2a$ integers, so each occupied class modulo $a$ contains one or two of them. Let $P\subseteq T$ be the set of classes containing two generators, and $p=|P|$; then $m=c+p$.
 
-\emph{Every element of $A$ whose class lies in $2P$ is represented.} The smaller generator in a class of $P$ is at most $b-a$, so a sum of two such generators is at most $2b-2a<2b-r+1\le L$; adding multiples of $a$ reaches every element of $A$ in the class of that sum.
+\emph{Every element of $A$ whose residue lies in $2P$ is represented.} In a class of $P$ the smaller generator is at most $b-a$. A sum of two such generators is at most $2b-2a<2b-r+1\le L$, and adding multiples of $a$ to it reaches every element of $A$ in its residue class.
 
-Suppose, for a contradiction, that $|R|<m$. By \ref{F2} and Lemma~\ref{lem:kneser}, $c+p=m>|R|\ge|2T|\ge(2\gamma-1)h$. Hence $p>(\gamma-1)h+\eta$, and the number $\omega=\gamma h-p$ of elements of $T+H$ not in $P$ satisfies
+Suppose, for a contradiction, that $|R|<m$. By \ref{F2} and Lemma~\ref{lem:kneser}, $c+p=m>|R|\ge|2T|\ge(2\gamma-1)h$. Since $c=\gamma h-\eta$, this gives $p>(\gamma-1)h+\eta$, so the number $\omega=\gamma h-p$ of elements of $T+H$ that are not in $P$ satisfies
 \begin{equation}\label{eq:shortomega}
 \omega<h-\eta\le h .
 \end{equation}
-For an occupied coset $C$ put $p_C=|P\cap C|$. Then:
+For an occupied coset $C$ put $p_C=|P\cap C|$. We record four consequences of \eqref{eq:shortomega}.
 \begin{enumerate}[label=(\alph*)]
-\item $P$ meets every occupied coset, since missing one would already give $\omega\ge h$.
-\item If $C\neq D$ are occupied cosets, then $p_C+p_D\ge 2h-\omega>h$, so $(P\cap C)+(P\cap D)=C+D$ by Lemma~\ref{lem:pigeon}.
+\item $P$ meets every occupied coset; otherwise all $h$ elements of that coset would count towards $\omega$.
+\item If $C\neq D$ are occupied cosets, then $p_C+p_D\ge2h-\omega>h$, so $(P\cap C)+(P\cap D)=C+D$ by Lemma~\ref{lem:pigeon}.
 \item If $p_C>h/2$, then $(P\cap C)+(P\cap C)=C+C$ by Lemma~\ref{lem:pigeon}.
 \item At most one occupied coset $E$ has $p_E\le h/2$, since two such cosets would give $\omega\ge h$.
 \end{enumerate}
-Since $2T$ is a union of cosets of $H$, it equals $(T+H)+(T+H)$, the union of the sums $C+D$ of occupied cosets. By (b)--(d), every coset in $2T$ lies in $2P$, except possibly $E+E$. In particular, every occupied coset $C\neq H$ lies in $2P$: apply (b) to $H$ and $C$ (the coset $H$ is occupied because $0\in T$).
+Since $2T$ is a union of cosets of $H$ and $H=\Stab(2T)$, we have $2T=2(T+H)$, the union of the sums $C+D$ of occupied cosets $C,D$. By (b)--(d), each such sum is contained in $2P$, except possibly $E+E$. In particular every occupied coset $C\neq H$ is contained in $2P$: apply (b) to the occupied cosets $H$ (recall $0\in T$) and $C$.
 
-\emph{Case $\gamma=1$.} Then $T\subseteq H$ and $2T=H$, so $m>|2T|=h$. As $|P|+|T|=m>h$, Lemma~\ref{lem:pigeon} gives $P+T=H$. So each class $z\in H$ contains an element $s_z=g+g'$ of $\sg{I}$, where $g$ is the smaller generator in a class of $P$ and $g'\in I$; thus $s_z\le(b-a)+b=2b-a$. Let $x\in A\cap d\Z$ and take $z$ its class. If $s_z>x$ then $s_z\ge x+a\ge L+a>2b-a$, which is impossible; so $x=s_z+ja$ with $j\ge0$ and $x$ is represented. All generators lie in $d\Z$, so \eqref{eq:divI} gives $|R|\ge|A\cap d\Z|\ge|I\cap d\Z|=m$.
+\emph{Case $\gamma=1$.} Then $T\subseteq H$, so $2T=H$ and $m>|2T|=h$. Since $|P|+|T|=m>h$, Lemma~\ref{lem:pigeon} gives $P+T=H$. So every class $z\in H$ contains an integer $s_z=g+g'$, where $g$ is the smaller generator in a class of $P$ and $g'\in I$; in particular $s_z\in\sg I$ and $s_z\le(b-a)+b$. Let $x\in A\cap d\Z$ and let $z$ be its residue. If $s_z>x$, then $s_z\ge x+a\ge L+a\ge2b-r+1+a>2b-a$, which is impossible. So $x=s_z+ja$ with $j\ge0$, and $x$ is represented. All generators are multiples of $d$, so \eqref{eq:divI} gives $|R|\ge|A\cap d\Z|\ge|I\cap d\Z|=m$, a contradiction.
 
-\emph{Case $\gamma\ge2$.} A coset of $H$ is a residue class modulo $d$, so it has between $\lfloor r/d\rfloor$ and $\lceil r/d\rceil$ elements in $A$, and (since the generators lie in an interval of at most $r$ integers) at most $\lceil r/d\rceil$ generators. Hence an occupied coset all of whose elements in $A$ are represented falls short by at most one.
+\emph{Case $\gamma\ge2$.} A coset of $H$ is a residue class modulo $d$, so it contains between $\lfloor r/d\rfloor$ and $\lceil r/d\rceil$ elements of $A$, and at most $\lceil r/d\rceil$ generators (the generators lie in an interval of at most $r$ integers). Consequently, an occupied coset all of whose elements in $A$ are represented has at most one more generator than elements of $R$.
 
-If $H\subseteq 2P$, the coset $H$ falls short by nothing, by \eqref{eq:divI} for $d$. The other $\gamma-1$ occupied cosets lie in $2P$ and fall short by at most $\gamma-1$ in total. Each of the at least $\gamma-1$ unoccupied cosets of $2T$ contributes at least one element of $R$ by \ref{F2}. Hence $|R|\ge m$.
+If $H\subseteq2P$, then all of $A\cap d\Z$ is represented and the coset $H$ has no shortfall, by \eqref{eq:divI} for $d$. The other $\gamma-1$ occupied cosets are contained in $2P$ and have a total shortfall of at most $\gamma-1$. Each of the at least $\gamma-1$ unoccupied cosets in $2T$ contributes at least one element of $R$, by \ref{F2}. Hence $|R|\ge m$.
 
-If $H\not\subseteq 2P$, then $p_H\le h/2$ by (c), so $E=H$ and every coset of $2T$ other than $H$ lies in $2P$. Since $1\le p_H\le h/2$, we have $h\ge2$. The coset $H$ contributes at least $h$ elements of $R$ (one per class, by \ref{F2}) and contains at most $h+\lfloor h/2\rfloor$ generators, so it falls short by at most $\lfloor h/2\rfloor$. The other occupied cosets fall short by at most $\gamma-1$ in total. Each unoccupied coset of $2T$ lies in $2P$ and so contributes at least $\lfloor r/d\rfloor\ge h$ elements of $R$; there are at least $\gamma-1$ of them. Since $h\ge2$ and $\gamma\ge2$,
+If $H\not\subseteq2P$, then $p_H\le h/2$ by (c), so $E=H$, and every coset in $2T$ other than $H$ is contained in $2P$. By (a), $1\le p_H\le h/2$, so $h\ge2$. The coset $H$ contains at least $h$ elements of $R$ (one in each class, by \ref{F2}) and at most $h+\lfloor h/2\rfloor$ generators, so its shortfall is at most $\lfloor h/2\rfloor$. The other occupied cosets have a total shortfall of at most $\gamma-1$. Each of the at least $\gamma-1$ unoccupied cosets in $2T$ is contained in $2P$, so all its elements in $A$ are represented, and it contributes at least $\lfloor r/d\rfloor\ge a/d=h$ elements of $R$. Since $h\ge2$ and $\gamma\ge2$,
 \[
 (\gamma-1)h\ \ge\ \lfloor h/2\rfloor+(\gamma-1),
 \]
-so again $|R|\ge m$. In every case we contradict $|R|<m$.
+and again $|R|\ge m$. In every case we have contradicted $|R|<m$.
 \end{proof}
 
 \begin{proposition}\label{prop:least}
-Let $I$ be a nonempty finite set of positive integers with least element $a$ and greatest element $b$, and let $A=\ints{L}{U}$ have $r$ elements. Suppose that $L>b$, $U\ge2b$, $r\ge\max\{a,\,b-a+1\}$, and that \eqref{eq:divI} holds. Then $|A\cap\sg{I}|\ge|I|$.
+Let $I$ be a nonempty finite set of positive integers with least element $a$ and greatest element $b$, and let $A=\ints{L}{U}$ be an interval with $r$ elements. Suppose that $L>b$, $U\ge2b$, $r\ge\max\{a,\,b-a+1\}$, and that \eqref{eq:divI} holds. Then $|A\cap\sg{I}|\ge|I|$.
 \end{proposition}
 
 \begin{proof}
-Apply Lemma~\ref{lem:long} if $r\ge2a$ and Lemma~\ref{lem:short} if $a\le r<2a$.
+Apply Lemma~\ref{lem:long} if $r\ge2a$ and Lemma~\ref{lem:short} if $r<2a$.
 \end{proof}
 
-\section{Counting modulo the largest generator}\label{sec:largest}
+%======================================================================
+\section{Polynomial triples and counting modulo the largest generator}\label{sec:largest}
+%======================================================================
 
-\subsection{Setting}
-From now on we fix integers $1\le\ell<k\le n/2$ such that $Q_{n,k,\ell}$ is a polynomial, and we use the intervals $A$ and $B$ of \eqref{eq:AB}. Put
+\subsection{Standing assumptions}
+From now on we fix integers $n,k,\ell$ with $1\le\ell<k\le n/2$ such that $Q_{n,k,\ell}$ is a polynomial, and we let $A$ and $B$ be the intervals in \eqref{eq:AB}. Put
 \[
 L=n-k+1,\qquad U=n-\ell,\qquad r=k-\ell,
 \]
-so $A=\ints{L}{U}$ and $|A|=|B|=r$. The divisibility condition \eqref{eq:div} holds, hence so does \eqref{eq:divI} for every $I\subseteq B$. Because $n\ge2k$ we have $L>k$, and because $\ell\ge1$ we have $r<k$. The interval $A$ contains a multiple of $k$ (by \eqref{eq:div} with $d=k$), and only one since $r<k$; call it $tk$. Then
+so that $A=\ints{L}{U}$, $B=\ints{\ell+1}{k}$ and $|A|=|B|=r$. By Lemma~\ref{lem:div} the divisibility condition \eqref{eq:div} holds, and therefore so does \eqref{eq:divI} for every $I\subseteq B$. For a nonempty $I\subseteq B$ we always write $a=\min I$, $b=\max I$, $m=|I|$ and $R=A\cap\sg{I}$.
+
+\begin{lemma}\label{lem:basic}
+The interval $A$ contains exactly one multiple of $k$. Writing it as $tk$, we have
 \begin{equation}\label{eq:t}
-t=\lfloor U/k\rfloor\ge2,\qquad tk-r+1\le L\le tk,\qquad tk\le U\le tk+r-1,
+t=\lfloor U/k\rfloor\ge2,\qquad tk-r+1\le L\le tk\le U\le tk+r-1,
 \end{equation}
-and in particular
-\begin{equation}\label{eq:UL}
-U\ge 2k,\qquad L\ge 2k-r+1 .
-\end{equation}
-For a nonempty $I\subseteq B$ we keep the notation $a=\min I$, $b=\max I$, $m=|I|$ and $R=A\cap\sg{I}$. We always have $b-a+1\le r$, $L>b$ and $U\ge2b$, so Proposition~\ref{prop:least} applies as soon as $a\le r$.
+and in particular $U\ge2k$ and $L\ge2k-r+1$. Moreover, for every nonempty $I\subseteq B$ we have $L>b$, $U\ge2b$ and $b-a+1\le r$, so Proposition~\ref{prop:least} gives $|R|\ge m$ whenever $a\le r$.
+\end{lemma}
+
+\begin{proof}
+Since $k\in B$, \eqref{eq:div} with $d=k$ shows that $A$ contains a multiple of $k$. Since $\ell\ge1$ we have $r<k$, so $A$, an interval of $r$ integers, contains at most one multiple of $k$. The inequalities in \eqref{eq:t} express that $tk$ lies in an interval of length $r$ containing no other multiple of $k$. Since $n\ge2k$ we have $L\ge k+1$, so $t\ge2$. Finally $b\le k<L$, $2b\le2k\le U$, and $I\subseteq B$ lies in an interval of $r$ integers.
+\end{proof}
+
+The next lemma is where polynomiality is used in an essential way: elements of $B$ slightly smaller than $k$ must also have multiples in $A$, and this restricts $\ell$ in terms of $t$.
 
 \begin{lemma}\label{lem:cover}
 Suppose $r\ge2$, and write $tk=L+\theta$ with $0\le\theta\le r-1$. Then
@@ -366,227 +414,264 @@ Suppose $r\ge2$, and write $tk=L+\theta$ with $0\le\theta\le r-1$. Then
 \end{equation}
 and consequently
 \begin{equation}\label{eq:cover}
-t(\ell-t)\le r-1,\qquad (t+1)\ell\le t^2+k-1 .
+t(\ell-t)\le r-1\qquad\text{and}\qquad (t+1)\ell\le t^2+k-1 .
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Put $i=\lfloor\theta/t\rfloor+1$. Then $i\ge1$ and $i\le\lfloor(r-1)/2\rfloor+1\le r-1$ (for $r=2$ this reads $i\le1$; for $r\ge3$ it follows from $(r-1)/2+1\le r-1$). So $k-i\ge k-r+1=\ell+1$ and $k-i\in B$. Its multiple $t(k-i)=L+\theta-ti$ is less than $L$, because $ti>\theta$. So the multiple of $k-i$ that \eqref{eq:div} places in $A$ is at least $(t+1)(k-i)$, and
+Put $i=\lfloor\theta/t\rfloor+1\ge1$. Since $t\ge2$, $i\le\lfloor(r-1)/2\rfloor+1\le r-1$; for $r=2$ this reads $i\le1$, and for $r\ge3$ it follows from $(r-1)/2+1\le r-1$. Hence $k-i\ge k-r+1=\ell+1$, so $k-i\in B$. Its $t$-th multiple $t(k-i)=L+\theta-ti$ is smaller than $L$, because $ti>\theta$. By \eqref{eq:div} with $d=k-i$, the interval $A$ contains a multiple of $k-i$, which must therefore be at least $(t+1)(k-i)$. So
 \[
-(t+1)(k-i)\ \le\ U\ =\ L+r-1\ =\ tk-\theta+k-\ell-1 .
+(t+1)(k-i)\ \le\ U\ =\ L+r-1\ =\ tk-\theta+k-\ell-1 ,
 \]
-This simplifies to $\ell+1\le(t+1)i-\theta$. Writing $\theta=t(i-1)+e$ with $e=\theta\bmod t$, the right side is $t+i-e$, which is \eqref{eq:coverexact}. Dropping $e\ge0$ and using $\theta\le r-1$ gives $\ell\le t+\lfloor(r-1)/t\rfloor$; multiplying by $t$ gives $t(\ell-t)\le r-1$, and substituting $r=k-\ell$ gives the second inequality in \eqref{eq:cover}.
+which simplifies to $\ell+1\le(t+1)i-\theta$. Writing $\theta=t(i-1)+e$ with $e=\theta\bmod t$, the right-hand side equals $t+i-e$, which is \eqref{eq:coverexact}. Dropping $e\ge0$ and using $\theta\le r-1$ gives $\ell\le t+\lfloor(r-1)/t\rfloor$; multiplying by $t$ gives $t(\ell-t)\le r-1$. Substituting $r=k-\ell$ gives the second inequality in \eqref{eq:cover}.
 \end{proof}
 
 \subsection{Residues modulo the largest generator}
-If $r\ge b$, then $A$ meets every residue class modulo $b$. The generators lie in $\ints{1}{b}$ and so have distinct residues modulo $b$; for each generator $y$, the element $x\in A$ with $x\equiv y\pmod b$ satisfies $x>b\ge y$, so $x=y+jb$ with $j\ge1$ is represented. Hence $|R|\ge m$ when $r\ge b$, and from now on we may assume $r<b$. We then work in $\Z/b\Z$ and put
+Let $I\subseteq B$ be nonempty.
+
+\begin{lemma}\label{lem:rgeb}
+If $r\ge b$, then $|R|\ge m$.
+\end{lemma}
+
+\begin{proof}
+If $r\ge b$, then $A$ meets every residue class modulo $b$. The generators lie in $\ints{1}{b}$, so they have distinct residues modulo $b$. For a generator $y$ let $x\in A$ be congruent to $y$ modulo $b$. Then $x>b\ge y$, so $x=y+jb$ with $j\ge1$, and $x$ is represented. Distinct generators give distinct elements $x$, so $|R|\ge m$.
+\end{proof}
+
+For the rest of this subsection assume $r<b$, and work in the group $\Z/b\Z$. Let
 \[
-\overline I=\text{residues of } I \bmod b,\quad \overline A=\text{residues of } A\bmod b,\quad \tau=\lfloor U/b\rfloor,\quad e=b-r .
+\overline I\ \text{and}\ \overline A\ \text{be the sets of residues modulo } b\ \text{of } I \text{ and } A,\qquad \tau=\lfloor U/b\rfloor,\qquad e=b-r .
 \]
-Then $|\overline I|=m$, $0\in\overline I$ (it is the residue of $b$), $|\overline A|=r$ (as $r<b$), $e\le k-r=\ell$, and $\tau\ge t\ge2$. The complement of $\overline A$ in $\Z/b\Z$ consists of $e$ consecutive residues.
+Then $|\overline I|=m$ and $0\in\overline I$ (it is the residue of $b$). As $A$ consists of $r<b$ consecutive integers, $|\overline A|=r$ and the complement of $\overline A$ in $\Z/b\Z$ consists of $e$ consecutive residues. Moreover $e\le k-r=\ell$, and $\tau\ge\lfloor U/k\rfloor=t\ge2$.
 
 \begin{lemma}\label{lem:taurep}
-Assume $r<b$. Every element of $A$ whose residue modulo $b$ lies in $\tau\overline I$ is represented by $I$. In particular
+Assume $r<b$. Every element of $A$ whose residue modulo $b$ lies in $\tau\overline I$ is represented. Consequently
 \begin{equation}\label{eq:taurep}
 |R|\ \ge\ |\overline A\cap\tau\overline I|\ \ge\ |\tau\overline I|-e .
 \end{equation}
 \end{lemma}
 
 \begin{proof}
-Represent the residue $0$ by the integer $0$ and every other residue in $\overline I$ by its generator, which is at most $b-1$. A sum of $\tau$ such representatives is an element $s\in\sg{I}$ with $s\le\tau(b-1)\le U$. Let $x\in A$ have the same residue. If $s>x$, then $s\ge x+b\ge L+b>U$ (because $b>r-1=U-L$), which is impossible; so $x=s+jb$ with $j\ge0$, and $x$ is represented. Reduction modulo $b$ is injective on $A$, which gives the first inequality; the second holds because $\overline A$ misses only $e$ residues.
+Represent the residue $0$ by the integer $0$, and every other element of $\overline I$ by the generator in it, which is at most $b-1$. A sum of $\tau$ such representatives is an element $s\in\sg I$ with $s\le\tau(b-1)<U$. Let $x\in A$ have the same residue as $s$. If $s>x$, then $s\ge x+b\ge L+b>U$, since $b>r-1=U-L$; this is impossible. So $x=s+jb$ with $j\ge0$, and $x$ is represented. Reduction modulo $b$ is injective on $A$, which gives the first inequality in \eqref{eq:taurep}; the second holds because $\overline A$ misses only $e$ residues.
 \end{proof}
 
-Now let $K=\Stab(\tau\overline I)$, $\kappa=|K|$, and let $\gamma$ be the number of cosets of $K$ meeting $\overline I$. By Lemma~\ref{lem:kneser},
+Let $K=\Stab(\tau\overline I)$, $\kappa=|K|$, and let $\gamma$ be the number of cosets of $K$ that meet $\overline I$. As in Section~\ref{sec:least}, the cosets of $K$ are the residue classes modulo $d=b/\kappa$, and $K$ itself consists of the residues of multiples of $d$. By Lemma~\ref{lem:kneser} with $\nu=\tau$,
 \begin{equation}\label{eq:iterkneser}
 |\tau\overline I|\ \ge\ (\tau\gamma-\tau+1)\kappa .
 \end{equation}
-If $\gamma=1$, then $\overline I\subseteq K$ and $\tau\overline I=K$. With $d=b/\kappa$, the coset $K$ consists of the residues of multiples of $d$, so Lemma~\ref{lem:taurep} shows that every element of $A\cap d\Z$ is represented, and \eqref{eq:divI} gives $|R|\ge|A\cap d\Z|\ge|I\cap d\Z|=m$. If $\gamma\ge2$, then $m\le\gamma\kappa$ and $(\gamma-1)\kappa\ge\gamma\kappa/2\ge m/2$, so \eqref{eq:iterkneser} gives
-\begin{equation}\label{eq:tauclean}
-|\tau\overline I|\ \ge\ m+(\tau-1)\lceil m/2\rceil .
-\end{equation}
+
+\begin{lemma}\label{lem:gamma}
+Assume $r<b$.
+\begin{enumerate}[label=(\roman*)]
+\item If $\gamma=1$, then $|R|\ge m$.
+\item If $\gamma\ge2$, then $|\tau\overline I|\ge m+(\tau-1)\lceil m/2\rceil$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $\gamma=1$, then $\overline I\subseteq K$ and $\tau\overline I=K$. Every element of $A\cap d\Z$ has its residue in $K$, so it is represented by Lemma~\ref{lem:taurep}. Every generator has its residue in $K$, so it is a multiple of $d$. Hence \eqref{eq:divI} gives $|R|\ge|A\cap d\Z|\ge|I\cap d\Z|=m$.
+
+(ii) The $m$ elements of $\overline I$ lie in $\gamma$ cosets of $K$, so $m\le\gamma\kappa$, and $(\gamma-1)\kappa\ge\gamma\kappa/2\ge m/2$ because $\gamma\ge2$. As $(\gamma-1)\kappa$ is an integer, $(\gamma-1)\kappa\ge\lceil m/2\rceil$. Now \eqref{eq:iterkneser} gives $|\tau\overline I|\ge\gamma\kappa+(\tau-1)(\gamma-1)\kappa\ge m+(\tau-1)\lceil m/2\rceil$.
+\end{proof}
 
 \begin{corollary}\label{cor:smallell}
 If $\ell\le 2(t-1)$, then every nonempty $I\subseteq B$ satisfies $|A\cap\sg{I}|\ge|I|$.
 \end{corollary}
 
 \begin{proof}
-The cases $m\le3$ (Lemma~\ref{lem:three}), $r\ge b$ and $\gamma=1$ have been treated. Otherwise $m\ge4$ and $\gamma\ge2$, and $e\le\ell\le2(t-1)\le2(\tau-1)\le(\tau-1)\lceil m/2\rceil$. Combine \eqref{eq:taurep} and \eqref{eq:tauclean}.
+By Proposition~\ref{prop:three}, Lemma~\ref{lem:rgeb} and Lemma~\ref{lem:gamma}(i) we may assume $m\ge4$, $r<b$ and $\gamma\ge2$. Then $e\le\ell\le2(t-1)\le2(\tau-1)\le(\tau-1)\lceil m/2\rceil$, and \eqref{eq:taurep} together with Lemma~\ref{lem:gamma}(ii) gives $|R|\ge|\tau\overline I|-e\ge m$.
 \end{proof}
 
 \begin{lemma}\label{lem:nontrivialstab}
-Suppose $r<b$ and $\ell<b/2$. If the stabilizer $K$ of $\tau\overline I$ is nontrivial, then $|R|\ge m$.
+Assume $r<b$ and $\ell<b/2$. If the stabilizer $K$ is nontrivial, then $|R|\ge m$.
 \end{lemma}
 
 \begin{proof}
-The case $\gamma=1$ is done, so let $\gamma\ge2$. Put $d=b/\kappa$, so the cosets of $K$ are the residue classes modulo $d$, and put $y=\kappa-\lfloor\ell/d\rfloor$.
+By Lemma~\ref{lem:gamma}(i) we may assume $\gamma\ge2$. Recall that $d=b/\kappa$ and that the cosets of $K$ are the residue classes modulo $d$. Put $y=\kappa-\lfloor\ell/d\rfloor$.
 
-A residue class modulo $d$ contains exactly $\kappa$ integers in $\ints{1}{b}$, at least $\lfloor\ell/d\rfloor$ of them at most $\ell$. Since $I\subseteq\ints{\ell+1}{b}$, each occupied coset contains at most $y$ generators, and $m\le\gamma y$. On the other hand $\overline A$ misses only $e\le\ell$ consecutive residues, which meet a given class modulo $d$ in at most $\lceil\ell/d\rceil$ points; so each coset contains at least $\kappa-\lceil\ell/d\rceil$ residues of $\overline A$. If the coset lies in $\tau\overline I$, the corresponding elements of $A$ are represented by Lemma~\ref{lem:taurep}. Every occupied coset lies in $\tau\overline I$, since $\overline I\subseteq\tau\overline I$.
+A residue class modulo $d$ contains exactly $\kappa$ integers in $\ints1b$, and at least $\lfloor\ell/d\rfloor$ of them lie in $\ints1\ell$. Since $I\subseteq\ints{\ell+1}{b}$, each occupied coset contains at most $y$ generators, and so $m\le\gamma y$. On the other hand, $\overline A$ misses only $e\le\ell$ consecutive residues, and these meet a given residue class modulo $d$ in at most $\lceil\ell/d\rceil$ points. So each coset of $K$ contains at least $\kappa-\lceil\ell/d\rceil$ elements of $\overline A$, and for a coset contained in $\tau\overline I$ the corresponding elements of $A$ are represented, by Lemma~\ref{lem:taurep}. Every occupied coset is contained in $\tau\overline I$, since $\overline I\subseteq\tau\overline I$.
 
-If $d\mid\ell$, each occupied coset therefore contributes at least $y$ elements of $R$, and $|R|\ge\gamma y\ge m$.
+If $d$ divides $\ell$, then $\lceil\ell/d\rceil=\lfloor\ell/d\rfloor$, each occupied coset contributes at least $y$ elements of $R$, and $|R|\ge\gamma y\ge m$.
 
-Otherwise each coset of $\tau\overline I$ contributes at least $y-1$ elements of $R$. Since $\ell<b/2$ we have $\lfloor\ell/d\rfloor<\kappa/2$, so $y>\kappa/2\ge1$ and $y\ge2$. By \eqref{eq:iterkneser}, $\tau\overline I$ is a union of at least $2\gamma-1$ cosets. If $y\ge3$, then
+Otherwise each coset contained in $\tau\overline I$ contributes at least $y-1$ elements of $R$. From $\ell<b/2$ we get $\lfloor\ell/d\rfloor<\kappa/2$, hence $y>\kappa/2\ge1$, that is, $y\ge2$. By \eqref{eq:iterkneser} with $\tau\ge2$, the set $\tau\overline I$ is a union of at least $2\gamma-1$ cosets. If $y\ge3$, then
 \[
 (2\gamma-1)(y-1)-\gamma y=(\gamma-1)(y-2)-1\ \ge0,
 \]
-so $|R|\ge\gamma y\ge m$. If $y=2$, the count gives $|R|\ge2\gamma-1$, which suffices unless $m=2\gamma$. In that case every occupied coset, including $K$, contains exactly two generators. The coset $K$ consists of the multiples of $d$, so \eqref{eq:divI} provides at least two represented elements of $A$ in it, and the total improves to $2+(2\gamma-2)=2\gamma=m$.
+so $|R|\ge\gamma y\ge m$. If $y=2$, the count gives $|R|\ge2\gamma-1$, which suffices unless $m=2\gamma$. In that case every occupied coset contains exactly two generators; in particular $K$, which is occupied because $0\in\overline I$, contains two generators. These are multiples of $d$, so \eqref{eq:divI} provides at least two elements of $A\cap d\Z$, which are represented. Thus $K$ contributes at least $2$ rather than $1$, and $|R|\ge2+(2\gamma-2)=2\gamma=m$.
 \end{proof}
 
-\section{The range \texorpdfstring{$\ell\le\lfloor k/3\rfloor$}{l <= floor(k/3)}}\label{sec:lower}
+%======================================================================
+\section{The case \texorpdfstring{$\ell\le\lfloor k/3\rfloor$}{l <= floor(k/3)}}\label{sec:lower}
+%======================================================================
 
 \begin{proposition}\label{prop:lower}
 If $\ell\le\lfloor k/3\rfloor$, then every nonempty $I\subseteq B$ satisfies $|A\cap\sg{I}|\ge|I|$.
 \end{proposition}
 
 \begin{proof}
-Suppose $I$ is a counterexample, so $|R|\le m-1$. By Lemma~\ref{lem:three}, $m\ge4$. By Proposition~\ref{prop:least}, $a>r$. Then each generator $x\in I$ exceeds $r$, so $A$ contains exactly one multiple of $x$; write it $j_xx$.
+Suppose $I$ is a counterexample, so that $|R|\le m-1$. By Proposition~\ref{prop:three}, $m\ge4$, and by Lemma~\ref{lem:basic}, $a>r$. Every generator $x$ then exceeds $r$, so the interval $A$ contains at most one multiple of $x$; by \eqref{eq:divI} it contains exactly one, which we write $j_xx$. Note that $\ell\le k/3$ gives $r=k-\ell\ge2k/3$.
 
-\emph{Case $t=2$.} Since $L>k\ge x$, we have $j_x\ge2$. From $\ell\le k/3$ we get $3r\ge2k$, hence
+\emph{Case $t=2$.} Since $L>k\ge x$, we have $j_x\ge2$. Moreover $3r\ge2k$ gives
 \[
 4x\ \ge\ 4(r+1)\ >\ 2k+r-1\ \ge\ U,
 \]
-so $j_x\in\{2,3\}$. Two different generators $x\ne y$ cannot have the same multiple: $2x=2y$ forces $x=y$, and $2x=3y$ is impossible because $2x\le2k<3(r+1)\le3y$. So the $m$ multiples $j_xx$ are distinct elements of $R$, a contradiction.
+so $j_x\in\{2,3\}$. Two different generators $x\neq y$ have different multiples: $2x=2y$ and $3x=3y$ force $x=y$, and $2x=3y$ is impossible because $2x\le2k<3(r+1)\le3y$. So the multiples $j_xx$ are $m$ distinct elements of $R$, a contradiction.
 
-\emph{Case $t\ge3$.} Here $b\ge a>r\ge2\ell$, so $r<b$ and $\ell<b/2$. Lemma~\ref{lem:nontrivialstab} rules out a nontrivial stabilizer, so \eqref{eq:iterkneser} with $\kappa=1$ and $\gamma=m$ gives $|\tau\overline I|\ge\tau(m-1)+1$. Combined with \eqref{eq:taurep} and $|R|\le m-1$,
+\emph{Case $t\ge3$.} Here $b\ge a>r\ge2\ell$, so $r<b$ and $\ell<b/2$. By Lemma~\ref{lem:nontrivialstab}, the stabilizer $K$ is trivial, so $\kappa=1$, $\gamma=m$, and \eqref{eq:iterkneser} gives $|\tau\overline I|\ge\tau(m-1)+1$. Combined with \eqref{eq:taurep} and $|R|\le m-1$, and using $m\ge4$ and $\tau\ge t$,
 \[
 \ell\ \ge\ e\ \ge\ (\tau-1)(m-1)+1\ \ge\ 3(t-1)+1=3t-2 .
 \]
-Since $r\ge2\ell\ge2$, Lemma~\ref{lem:cover} applies; inserting $\ell\ge3t-2$ into $(t+1)\ell\le t^2+k-1$ gives
+Since $r\ge2\ell\ge2$, Lemma~\ref{lem:cover} applies, and inserting $\ell\ge3t-2$ into $(t+1)\ell\le t^2+k-1$ gives
 \begin{equation}\label{eq:kbig}
 k\ \ge\ 2t^2+t-1 .
 \end{equation}
 
-We claim that $j_x\in\{t,t+1,t+2\}$ for every $x\in I$. First, $L\ge tk-r+1=(t-1)k+\ell+1>(t-1)x$, so $j_x\ge t$. Next suppose $j_x\ge t+3$. Since $x\ge a\ge r+1$, this gives $(t+3)(r+1)\le U\le tk+r-1$, which, after substituting $r=k-\ell$, becomes $2k+t+4\le(t+2)\ell$. Eliminating $\ell$ with $(t+1)\ell\le t^2+k-1$ yields $tk\le(t+1)(t^2-6)$. But by \eqref{eq:kbig},
+We claim that $j_x\in\{t,t+1,t+2\}$ for every $x\in I$. First, $L\ge tk-r+1=(t-1)k+\ell+1>(t-1)x$, so $j_x\ge t$. Next, suppose $j_x\ge t+3$. Since $x\ge a\ge r+1$, this gives $(t+3)(r+1)\le U\le tk+r-1$; substituting $r=k-\ell$ and simplifying yields $2k+t+4\le(t+2)\ell$. Multiplying by $t+1$ and using $(t+1)\ell\le t^2+k-1$ from \eqref{eq:cover}, we get $(t+1)(2k+t+4)\le(t+2)(t^2+k-1)$, which simplifies to $tk\le(t+1)(t^2-6)$. But by \eqref{eq:kbig},
 \[
 tk-(t+1)(t^2-6)\ \ge\ t(2t^2+t-1)-(t+1)(t^2-6)=t^3+5t+6>0,
 \]
 a contradiction. This proves the claim.
 
-For $j\in\{t,t+1,t+2\}$ let $I_j=\{x\in I:j_x=j\}$. If $I_j\neq\emptyset$, any sum of $j$ elements of $I_j$ lies between $j\min I_j$ and $j\max I_j$, both of which are in $A$; so all such sums lie in $R$. For finite nonempty sets of integers $X$ and $Y$ one has $|X+Y|\ge|X|+|Y|-1$: if $x_1<\dots<x_p$ and $y_1<\dots<y_{p'}$ are their elements, then
+For $j\in\{t,t+1,t+2\}$ let $I_j=\{x\in I:\ j_x=j\}$. If $I_j$ is nonempty, any sum of $j$ elements of $I_j$ lies between $j\min I_j$ and $j\max I_j$, both of which lie in the interval $A$; so all such sums lie in $R$. We now use the elementary fact that $|X+Y|\ge|X|+|Y|-1$ for finite nonempty sets of integers $X$ and $Y$: if $x_1<\dots<x_p$ and $y_1<\dots<y_{p'}$ are their elements, then
 \[
 x_1+y_1<x_2+y_1<\dots<x_p+y_1<x_p+y_2<\dots<x_p+y_{p'}
 \]
-are $p+p'-1$ distinct sums. Iterating,
+are $p+p'-1$ distinct elements of $X+Y$. Applying this $j-1$ times,
 \[
 m-1\ \ge\ |R|\ \ge\ |jI_j|\ \ge\ j(|I_j|-1)+1,
 \]
-so $|I_j|\le1+\lfloor(m-2)/j\rfloor$; this also holds if $I_j$ is empty. Adding over the three values of $j$, and using $t\ge3$,
+so $|I_j|\le1+\lfloor(m-2)/j\rfloor$; this also holds when $I_j$ is empty. Adding over the three values of $j$ and using $t\ge3$,
 \[
-m\ \le\ 3+\sum_{j=t}^{t+2}\Big\lfloor\frac{m-2}{j}\Big\rfloor\ \le\ 3+\Big\lfloor\frac{m-2}{3}\Big\rfloor+\Big\lfloor\frac{m-2}{4}\Big\rfloor+\Big\lfloor\frac{m-2}{5}\Big\rfloor\ \le\ 3+\frac{47}{60}(m-2),
+m\ \le\ 3+\sum_{j=t}^{t+2}\Big\lfloor\frac{m-2}{j}\Big\rfloor\ \le\ 3+\Big\lfloor\frac{m-2}{3}\Big\rfloor+\Big\lfloor\frac{m-2}{4}\Big\rfloor+\Big\lfloor\frac{m-2}{5}\Big\rfloor\ \le\ 3+\frac{47}{60}(m-2).
 \]
-since $\frac13+\frac14+\frac15=\frac{47}{60}$. The outer inequality gives $13m\le86$, so $m\in\{4,5,6\}$. For these three values the middle expression equals $m-1$ (it is $3$, $4$, $5$ respectively), so the middle inequality reads $m\le m-1$, the final contradiction.
+The outer inequality gives $13m\le86$, so $m\in\{4,5,6\}$. For these values the middle expression equals $3$, $4$, $5$ respectively, that is, $m-1$, so the middle inequality reads $m\le m-1$. This final contradiction proves the proposition.
 \end{proof}
 
-\section{The range \texorpdfstring{$\ell\ge\lfloor k/3\rfloor+1$}{l >= floor(k/3)+1} and the end of the proof}\label{sec:upper}
+%======================================================================
+\section{The case \texorpdfstring{$\ell\ge\lfloor k/3\rfloor+1$}{l >= floor(k/3)+1} and the end of the proof}\label{sec:upper}
+%======================================================================
 
 \begin{proposition}\label{prop:upper}
 If $\ell\ge\lfloor k/3\rfloor+1$, then every nonempty $I\subseteq B$ satisfies $|A\cap\sg{I}|\ge|I|$.
 \end{proposition}
 
 \begin{proof}
-If $r=1$ then $|I|=1$ and Lemma~\ref{lem:three} applies, so let $r\ge2$. By Corollary~\ref{cor:smallell} we may assume $\ell>2(t-1)$, that is,
+If $r=1$ then $|I|=1$ and Proposition~\ref{prop:three} applies, so assume $r\ge2$. By Corollary~\ref{cor:smallell} we may also assume $\ell>2(t-1)$, that is,
 \begin{equation}\label{eq:trange}
-2\le t\le\lfloor(\ell+1)/2\rfloor ;
+2\le t\le\Big\lfloor\frac{\ell+1}{2}\Big\rfloor ;
 \end{equation}
-in particular $\ell\ge3$. We show that, apart from six explicit triples, this situation contradicts the divisibility condition.
+in particular $\ell\ge3$. We show that, apart from six explicit triples, this situation is incompatible with the divisibility condition, and we treat the six triples directly.
 
-\emph{Step 1: $\ell\ge\lfloor k/3\rfloor+2$ is impossible.} On the range \eqref{eq:trange}, $t(\ell-t)\ge2\ell-4$: for $\ell\in\{3,4\}$ the range is just $t=2$, and for $\ell\ge5$ it lies in $2\le t\le\ell-2$, where the concave function $t(\ell-t)$ is smallest at the endpoints, with value $2(\ell-2)$. On the other hand $\lfloor k/3\rfloor\le\ell-2$ gives $k\le3\ell-4$. Hence $t(\ell-t)\ge2\ell-4>k-\ell-1=r-1$, contrary to \eqref{eq:cover}.
+\emph{Step 1: $\ell\ge\lfloor k/3\rfloor+2$ is impossible.} On the range \eqref{eq:trange} we have $t(\ell-t)\ge2\ell-4$. For $\ell\in\{3,4\}$ the range is just $t=2$, where equality holds. For $\ell\ge5$ the range is contained in $2\le t\le\ell-2$, and on this interval the concave function $t\mapsto t(\ell-t)$ takes its least value $2(\ell-2)$ at both endpoints. On the other hand, $\lfloor k/3\rfloor\le\ell-2$ gives $k\le3\ell-4$, hence $r-1=k-\ell-1\le2\ell-5$. So $t(\ell-t)>r-1$, contradicting \eqref{eq:cover}.
 
-\emph{Step 2: the case $\ell=\lfloor k/3\rfloor+1$.} Write $k=3\mu+\sigma$ with $\sigma\in\{0,1,2\}$, so that $\ell=\mu+1$ and $r=2\mu+\sigma-1$. If $\mu=0$, then $\ell=1\le2(t-1)$ and Corollary~\ref{cor:smallell} applies; so $\mu\ge1$. Now \eqref{eq:trange} and \eqref{eq:cover} read
+\emph{Step 2: the case $\ell=\lfloor k/3\rfloor+1$ with $k\ge21$.} Write $k=3\mu+\sigma$ with $\sigma\in\{0,1,2\}$, so that $\ell=\mu+1$ and $r=2\mu+\sigma-1$. If $\mu=0$ then $\ell=1\le2(t-1)$, which we have excluded; so $\mu\ge1$. In this notation \eqref{eq:trange} and the first inequality of \eqref{eq:cover} read
 \begin{equation}\label{eq:murange}
 2\le t\le\Big\lfloor\frac{\mu+2}{2}\Big\rfloor,\qquad t(\mu+1-t)\le2\mu+\sigma-2 .
 \end{equation}
-If $\mu\ge7$ and $t\ge3$, then $3\le t\le\mu-2$ and $t(\mu+1-t)\ge3(\mu-2)>2\mu\ge2\mu+\sigma-2$, a contradiction. So $t=2$ when $\mu\ge7$.
+Assume $\mu\ge7$ (equivalently $k\ge21$). If $t\ge3$, then $3\le t\le\mu-2$, and the concave function $t(\mu+1-t)$ is at least $3(\mu-2)$ on this range. Since $3(\mu-2)>2\mu\ge2\mu+\sigma-2$ for $\mu\ge7$, this contradicts \eqref{eq:murange}. So $t=2$.
 
-Let $\mu\ge7$, so $t=2$, and write $2k=L+\theta$ with $0\le\theta\le r-1=2\mu+\sigma-2$. By \eqref{eq:coverexact}, $\mu+2\le3+\lfloor\theta/2\rfloor-(\theta\bmod2)$. An odd $\theta$ would need $\theta\ge2\mu+1$, which exceeds $r-1$; an even $\theta$ needs $\theta\ge2\mu-2$. Since $L=2k-\theta$ and $U=L+r-1$, the only possibilities are:
+Write $2k=L+\theta$ with $0\le\theta\le r-1=2\mu+\sigma-2$. With $t=2$, inequality \eqref{eq:coverexact} reads $\mu+2\le3+\lfloor\theta/2\rfloor-(\theta\bmod2)$. An odd $\theta$ would have to satisfy $\theta\ge2\mu+1$, which exceeds $r-1$; an even $\theta$ must satisfy $\theta\ge2\mu-2$. Since $L=2k-\theta$ and $U=L+r-1$, only the following four cases remain:
 \begin{center}
-\begin{tabular}{cccc}
+\begin{tabular}{ccccc}
 \toprule
-$\sigma$ & $\theta$ & $L$ & $U$\\
+case & $\sigma$ & $\theta$ & $L$ & $U$\\
 \midrule
-$0$ & $2\mu-2$ & $4\mu+2$ & $6\mu$\\
-$1$ & $2\mu-2$ & $4\mu+4$ & $6\mu+3$\\
-$2$ & $2\mu-2$ & $4\mu+6$ & $6\mu+6$\\
-$2$ & $2\mu$ & $4\mu+4$ & $6\mu+4$\\
+(a) & $0$ & $2\mu-2$ & $4\mu+2$ & $6\mu$\\
+(b) & $1$ & $2\mu-2$ & $4\mu+4$ & $6\mu+3$\\
+(c) & $2$ & $2\mu-2$ & $4\mu+6$ & $6\mu+6$\\
+(d) & $2$ & $2\mu$ & $4\mu+4$ & $6\mu+4$\\
 \bottomrule
 \end{tabular}
 \end{center}
-In each row put $d=\lfloor U/5\rfloor+1$, so $U/5<d\le(U+5)/5$. Substituting the row into these bounds and using $\mu\ge7$ gives
-\[
+In each case put $d=\lfloor U/5\rfloor+1$, so that $U/5<d\le(U+5)/5$. We claim that
+\begin{equation}\label{eq:dclaims}
 \mu+2\le d,\qquad 2d\le k,\qquad 3d<L,\qquad 5d>U .
-\]
-(For example, in the first row: $d\ge\lfloor6\mu/5\rfloor+1\ge\mu+2$; $2d\le(12\mu+10)/5\le3\mu$; and $3d\le(18\mu+15)/5<4\mu+2$. The other rows are equally direct.) So $B=\ints{\mu+2}{k}$ contains both $d$ and $2d$, while the only multiple of $d$ that $A$ can contain is $4d$. This contradicts \eqref{eq:div}.
+\end{equation}
+The last inequality holds by the choice of $d$. For the others we use $U/5<d\le(U+5)/5$ and $\mu\ge7$:
+\begin{itemize}[leftmargin=2em]
+\item[(a)] $d>6\mu/5\ge\mu+1$; $\ 2d\le(12\mu+10)/5\le3\mu=k$; $\ 3d\le(18\mu+15)/5<4\mu+2=L$.
+\item[(b)] $d>(6\mu+3)/5\ge\mu+1$; $\ 2d\le(12\mu+16)/5\le3\mu+1=k$; $\ 3d\le(18\mu+24)/5<4\mu+4=L$.
+\item[(c)] $d>(6\mu+6)/5\ge\mu+1$; $\ 2d\le(12\mu+22)/5\le3\mu+2=k$; $\ 3d\le(18\mu+33)/5<4\mu+6=L$.
+\item[(d)] $d>(6\mu+4)/5\ge\mu+1$; $\ 2d\le(12\mu+18)/5\le3\mu+2=k$; $\ 3d\le(18\mu+27)/5<4\mu+4=L$.
+\end{itemize}
+(In each case the inequality $d>\mu+1$ for the integer $d$ means $d\ge\mu+2$; each of the other inequalities reduces to a lower bound on $\mu$ that is at most $7$.) By \eqref{eq:dclaims}, both $d$ and $2d$ lie in $B=\ints{\mu+2}{k}$, while the only multiple of $d$ that can lie in $A=\ints LU$ is $4d$. Hence $|A\cap d\Z|\le1<2\le|B\cap d\Z|$, contradicting \eqref{eq:div}.
 
-\emph{Step 3: $1\le\mu\le6$.} Appendix~\ref{app:cert} runs through the finitely many values of $(\mu,\sigma,t,\theta)$ allowed by \eqref{eq:murange} and \eqref{eq:coverexact}. All but six of the resulting triples violate \eqref{eq:div}. The six survivors are
+\emph{Step 3: the case $\ell=\lfloor k/3\rfloor+1$ with $1\le\mu\le6$.} The parameters $\mu,\sigma,t,\theta$ are now restricted to the finite set described by $1\le\mu\le6$, $\sigma\in\{0,1,2\}$, \eqref{eq:murange}, $0\le\theta\le r-1$ and \eqref{eq:coverexact}, and they determine the triple through $k=3\mu+\sigma$, $\ell=\mu+1$ and $n=L+k-1=(t+1)k-\theta-1$. Appendix~\ref{app:cert} lists the $27$ resulting triples. For $21$ of them it exhibits a divisor $d$ with $|A\cap d\Z|<|B\cap d\Z|$, so they are excluded by \eqref{eq:div}. The remaining six are
 \begin{equation}\label{eq:survivors}
 (n,k,\ell)\in\{(15,6,3),\,(18,7,3),\,(19,8,3),\,(22,9,4),\,(29,12,5),\,(41,12,5)\},
 \end{equation}
-and we check \eqref{eq:hall} for them directly. By Lemma~\ref{lem:three} we need only consider $m\ge4$, and by Proposition~\ref{prop:least} only sets with $a>r$.
+and we verify \eqref{eq:hall} for them directly. By Proposition~\ref{prop:three} we need only consider sets with $m\ge4$, and by Lemma~\ref{lem:basic} only sets with $a>r$.
 \begin{itemize}[leftmargin=2em]
-\item $(15,6,3)$: $B=\ints46$ has only three elements.
-\item $(18,7,3)$ and $(19,8,3)$: here $r=4$ and $r=5$, with $B=\ints47$ and $B=\ints48$. A subset with at least four elements has $a\le r$.
-\item $(22,9,4)$: $A=\ints{14}{18}$, $B=\ints59$, $r=5$. The only subset with $m\ge4$ and $a>5$ is $I=\{6,7,8,9\}$, which represents $14=7+7$, $15=6+9$, $16=8+8$ and $18=9+9$ in $A$.
-\item $(29,12,5)$: $A=\ints{18}{24}$, $B=\ints6{12}$, $r=7$. We must check the subsets of $\{8,9,10,11,12\}$ having four or more elements. Table~\ref{tab:A2} handles the five four-element subsets. For the full set, $18=8+10$, $19=8+11$, $20=8+12$, $21=9+12$ and $22=10+12$.
-\item $(41,12,5)$: $A=\ints{30}{36}$, $r=7$, $t=3$. Let $m\ge4$ and (as we may) $b>r$, so $e=b-7\le5$ and $\tau\ge3$. If $\gamma=1$ we are done. Otherwise \eqref{eq:taurep} and \eqref{eq:tauclean} give $|R|\ge m+(\tau-1)\lceil m/2\rceil-e\ge m$, except when $(\tau-1)\lceil m/2\rceil<e$, which happens only for $m=4$, $b=12$, $e=5$, $\tau=3$. In that case a nontrivial stabilizer is handled by Lemma~\ref{lem:nontrivialstab} (as $\ell=5<6=b/2$), and a trivial one gives $|3\overline I|\ge3\cdot3+1=10$ by \eqref{eq:iterkneser}, so $|R|\ge10-5=5\ge4$.
+\item $(15,6,3)$: here $B=\ints46$ has only three elements.
+\item $(18,7,3)$ and $(19,8,3)$: here $r=4$, $B=\ints47$, and $r=5$, $B=\ints48$, respectively. Every subset of $B$ with at least four elements has $a\le r$.
+\item $(22,9,4)$: here $A=\ints{14}{18}$, $B=\ints59$ and $r=5$. The only subset with $m\ge4$ and $a>5$ is $I=\{6,7,8,9\}$, and $14=7+7$, $15=6+9$, $16=8+8$, $18=9+9$ are four represented elements of $A$.
+\item $(29,12,5)$: here $A=\ints{18}{24}$, $B=\ints6{12}$ and $r=7$, so we must consider the subsets of $\{8,9,10,11,12\}$ with at least four elements. For the five four-element subsets, Table~\ref{tab:A2} in Appendix~\ref{app:cert} lists four represented elements of $A$. For the whole set, $18=8+10$, $19=8+11$, $20=8+12$, $21=9+12$ and $22=10+12$ are five represented elements.
+\item $(41,12,5)$: here $A=\ints{30}{36}$, $r=7$ and $t=3$. Let $m\ge4$; by Lemma~\ref{lem:rgeb} we may assume $b>r$, so that $e=b-7\le5$ and $\tau=\lfloor36/b\rfloor\ge3$. By Lemma~\ref{lem:gamma}(i) we may assume $\gamma\ge2$. Then \eqref{eq:taurep} and Lemma~\ref{lem:gamma}(ii) give $|R|\ge m+(\tau-1)\lceil m/2\rceil-e$, which is at least $m$ unless $(\tau-1)\lceil m/2\rceil<e$. Since $(\tau-1)\lceil m/2\rceil\ge2\cdot2=4$ and $e\le5$, this exception requires $(\tau-1)\lceil m/2\rceil=4$ and $e=5$, that is, $m=4$, $\tau=3$ and $b=12$. In that case $\ell=5<6=b/2$, so a nontrivial stabilizer is handled by Lemma~\ref{lem:nontrivialstab}; if the stabilizer is trivial, \eqref{eq:iterkneser} gives $|3\overline I|\ge3\cdot4-3+1=10$, and \eqref{eq:taurep} gives $|R|\ge10-5=5\ge4$.
 \end{itemize}
-This settles all six triples.
+This settles the six triples and completes the proof.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:semigroup}]
-Combine Propositions~\ref{prop:lower} and~\ref{prop:upper}.
+Every $\ell$ satisfies either $\ell\le\lfloor k/3\rfloor$ or $\ell\ge\lfloor k/3\rfloor+1$, so the theorem follows from Propositions~\ref{prop:lower} and~\ref{prop:upper}.
 \end{proof}
 
-With Theorem~\ref{thm:semigroup} proved, Section~\ref{subsec:reduction} completes the proof of Theorem~\ref{thm:main}.
-
-\section{Computer checks}\label{sec:computation}
-The proof above is complete without computation; the finite checks it needs (Appendix~\ref{app:cert}, Table~\ref{tab:A2}) are written out in full. As an independent safeguard we wrote short exact-arithmetic Python scripts, available at
-\begin{center}
-\url{https://github.com/ramanujamath/gaussian-binomial-quotient-positivity}
-\end{center}
-They check, using integer arithmetic only:
-\begin{enumerate}[label=(\arabic*), leftmargin=2em]
-\item Theorem~\ref{thm:main} directly, by exact division of $\gauss nk$ by $\gauss n\ell$ for all $0\le k,\ell\le n\le22$, and via \eqref{eq:AB} for $1\le\ell<k\le n/2$, $n\le70$; and that polynomiality agrees with \eqref{eq:div}.
-\item Theorem~\ref{thm:semigroup} for every polynomial triple with $n\le48$ and every nonempty $I\subseteq B$ (about $3\times10^7$ sets).
-\item Lemmas~\ref{lem:twogen}, \ref{lem:extra}, \ref{lem:three} and Proposition~\ref{prop:least} as stand-alone statements on all instances in a finite box, and Lemma~\ref{lem:kneser} in $\Z/N\Z$ for $N\le13$.
-\item For all polynomial triples with $n\le400$: the inequalities of Lemma~\ref{lem:cover}; the location of the multiples $j_x$ in Section~\ref{sec:lower}; and that the triples with $\ell\ge\lfloor k/3\rfloor+1$, $r\ge2$ and $\ell>2(t-1)$ are exactly the six in \eqref{eq:survivors}.
-\item The certificate of Appendix~\ref{app:cert}, Table~\ref{tab:A2}, the table in Step~2 of Proposition~\ref{prop:upper} together with its divisor $d$, and the elementary identities used in Section~\ref{sec:lower}.
-\end{enumerate}
+By Section~\ref{subsec:reduction}, Theorem~\ref{thm:semigroup} implies Theorem~\ref{thm:main}, which completes the proof of the conjecture of Gatzweiler and Krattenthaler.
 
 \appendix
-\section{The finite boundary certificate}\label{app:cert}
-Step~3 of Proposition~\ref{prop:upper} needs only the integer parameters
+%======================================================================
+\section{The boundary cases}\label{app:cert}
+%======================================================================
+
+Step~3 of the proof of Proposition~\ref{prop:upper} concerns the integer parameters satisfying
 \begin{equation}\label{eq:certparams}
 \begin{gathered}
-1\le\mu\le6,\quad 0\le\sigma\le2,\quad k=3\mu+\sigma,\quad \ell=\mu+1,\quad 2\le t\le\Big\lfloor\frac{\mu+2}{2}\Big\rfloor,\\
+1\le\mu\le6,\quad \sigma\in\{0,1,2\},\quad k=3\mu+\sigma,\quad \ell=\mu+1,\quad 2\le t\le\Big\lfloor\frac{\mu+2}{2}\Big\rfloor,\\
 0\le\theta\le k-\ell-1,\qquad \ell+1\le t+\lfloor\theta/t\rfloor+1-(\theta\bmod t),
 \end{gathered}
 \end{equation}
-with $n=(t+1)k-\theta-1$ (this is $L+k-1$ for $L=tk-\theta$). These parameters produce exactly the $27$ triples consisting of the six in \eqref{eq:survivors} and the $21$ in Table~\ref{tab:A1}. For each triple in Table~\ref{tab:A1}, the listed $d$ satisfies
-\[
-\Big\lfloor\frac{n-\ell}{d}\Big\rfloor-\Big\lfloor\frac{n-k}{d}\Big\rfloor\ <\ \Big\lfloor\frac{k}{d}\Big\rfloor-\Big\lfloor\frac{\ell}{d}\Big\rfloor,
-\]
-that is, $|A\cap d\Z|<|B\cap d\Z|$, so \eqref{eq:div} fails and $Q_{n,k,\ell}$ is not a polynomial. The constraints \eqref{eq:certparams} together with the divisors in Table~\ref{tab:A1} form a finite certificate that can be checked by hand.
+with $n=(t+1)k-\theta-1$, so that $A=\ints{tk-\theta}{n-\ell}$ and $B=\ints{\ell+1}{k}$. For $\mu=1$ there is no admissible $t$, and running through the remaining values gives exactly the $27$ triples in Table~\ref{tab:A1}. For each triple that is not one of the six in \eqref{eq:survivors}, the table gives a divisor $d$ together with the multiples of $d$ in $A$ and in $B$; in every case $B$ contains more multiples of $d$ than $A$, so the divisibility condition \eqref{eq:div} fails and $Q_{n,k,\ell}$ is not a polynomial.
 
 \begin{table}[ht]
 \centering
-\caption{Divisors $d$ violating \eqref{eq:div} for the triples excluded in Step~3.}\label{tab:A1}
-\begin{tabular}{cc@{\qquad}cc@{\qquad}cc}
+\caption{The $27$ triples allowed by \eqref{eq:certparams}. For the $21$ non-polynomial triples, $d$ is a divisor violating \eqref{eq:div}.}\label{tab:A1}
+\small
+\begin{tabular}{ccccccccc}
 \toprule
-$(n,k,\ell)$ & $d$ & $(n,k,\ell)$ & $d$ & $(n,k,\ell)$ & $d$\\
+$\mu$ & $\sigma$ & $t$ & $\theta$ & $(n,k,\ell)$ & $A$ & $B$ & $d$ & multiples of $d$ in $A$; in $B$\\
 \midrule
-$(21,8,3)$ & $4$ & $(25,10,4)$ & $5$ & $(28,11,4)$ & $5$\\
-$(26,11,4)$ & $5$ & $(32,13,5)$ & $6$ & $(45,13,5)$ & $6$\\
-$(35,14,5)$ & $7$ & $(33,14,5)$ & $6$ & $(49,14,5)$ & $7$\\
-$(36,15,6)$ & $7$ & $(39,16,6)$ & $7$ & $(54,16,6)$ & $7$\\
-$(42,17,6)$ & $8$ & $(40,17,6)$ & $7$ & $(58,17,6)$ & $8$\\
-$(43,18,7)$ & $8$ & $(46,19,7)$ & $8$ & $(49,20,7)$ & $4$\\
-$(47,20,7)$ & $9$ & $(67,20,7)$ & $9$ & $(87,20,7)$ & $9$\\
+2&0&2&2&$(15,6,3)$&$[10,12]$&$[4,6]$&\multicolumn{2}{c}{polynomial (treated in the text)}\\
+2&1&2&2&$(18,7,3)$&$[12,15]$&$[4,7]$&\multicolumn{2}{c}{polynomial (treated in the text)}\\
+2&2&2&2&$(21,8,3)$&$[14,18]$&$[4,8]$&4&$16$;\ $4,8$\\
+2&2&2&4&$(19,8,3)$&$[12,16]$&$[4,8]$&\multicolumn{2}{c}{polynomial (treated in the text)}\\
+3&0&2&4&$(22,9,4)$&$[14,18]$&$[5,9]$&\multicolumn{2}{c}{polynomial (treated in the text)}\\
+3&1&2&4&$(25,10,4)$&$[16,21]$&$[5,10]$&5&$20$;\ $5,10$\\
+3&2&2&4&$(28,11,4)$&$[18,24]$&$[5,11]$&5&$20$;\ $5,10$\\
+3&2&2&6&$(26,11,4)$&$[16,22]$&$[5,11]$&5&$20$;\ $5,10$\\
+4&0&2&6&$(29,12,5)$&$[18,24]$&$[6,12]$&\multicolumn{2}{c}{polynomial (treated in the text)}\\
+4&0&3&6&$(41,12,5)$&$[30,36]$&$[6,12]$&\multicolumn{2}{c}{polynomial (treated in the text)}\\
+4&1&2&6&$(32,13,5)$&$[20,27]$&$[6,13]$&6&$24$;\ $6,12$\\
+4&1&3&6&$(45,13,5)$&$[33,40]$&$[6,13]$&6&$36$;\ $6,12$\\
+4&2&2&6&$(35,14,5)$&$[22,30]$&$[6,14]$&7&$28$;\ $7,14$\\
+4&2&2&8&$(33,14,5)$&$[20,28]$&$[6,14]$&6&$24$;\ $6,12$\\
+4&2&3&6&$(49,14,5)$&$[36,44]$&$[6,14]$&7&$42$;\ $7,14$\\
+5&0&2&8&$(36,15,6)$&$[22,30]$&$[7,15]$&7&$28$;\ $7,14$\\
+5&1&2&8&$(39,16,6)$&$[24,33]$&$[7,16]$&7&$28$;\ $7,14$\\
+5&1&3&9&$(54,16,6)$&$[39,48]$&$[7,16]$&7&$42$;\ $7,14$\\
+5&2&2&8&$(42,17,6)$&$[26,36]$&$[7,17]$&8&$32$;\ $8,16$\\
+5&2&2&10&$(40,17,6)$&$[24,34]$&$[7,17]$&7&$28$;\ $7,14$\\
+5&2&3&9&$(58,17,6)$&$[42,52]$&$[7,17]$&8&$48$;\ $8,16$\\
+6&0&2&10&$(43,18,7)$&$[26,36]$&$[8,18]$&8&$32$;\ $8,16$\\
+6&1&2&10&$(46,19,7)$&$[28,39]$&$[8,19]$&8&$32$;\ $8,16$\\
+6&2&2&10&$(49,20,7)$&$[30,42]$&$[8,20]$&4&$32,36,40$;\ $8,12,16,20$\\
+6&2&2&12&$(47,20,7)$&$[28,40]$&$[8,20]$&9&$36$;\ $9,18$\\
+6&2&3&12&$(67,20,7)$&$[48,60]$&$[8,20]$&9&$54$;\ $9,18$\\
+6&2&4&12&$(87,20,7)$&$[68,80]$&$[8,20]$&9&$72$;\ $9,18$\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[ht]
 \centering
-\caption{Four represented elements of $A=\ints{18}{24}$ for each four-element $I\subseteq\{8,\dots,12\}$, in the case $(n,k,\ell)=(29,12,5)$.}\label{tab:A2}
+\caption{Four represented elements of $A=\ints{18}{24}$ for each four-element subset $I\subseteq\{8,\dots,12\}$, for $(n,k,\ell)=(29,12,5)$.}\label{tab:A2}
 \begin{tabular}{cl}
 \toprule
 $I$ & Four elements of $A\cap\sg{I}$\\
@@ -600,8 +685,8 @@ $\{9,10,11,12\}$ & $18=9+9,\ 20=9+11,\ 22=10+12,\ 24=12+12$\\
 \end{tabular}
 \end{table}
 
-\section*{Research methods and AI assistance}
-ChatGPT (OpenAI) assisted with exploring candidate arguments, with literature searches, and with preparing Python code for exact-arithmetic checks. Claude (Anthropic) assisted with revising the exposition, auditing the arguments, and writing the verification scripts described in Section~\ref{sec:computation}. All mathematical arguments and the finite certificates needed for the proof are given explicitly in the article; the computations are supplementary checks, and the conclusions for unrestricted parameters follow from the stated proofs. The author takes responsibility for the final text, references and mathematical claims.
+\section*{Acknowledgements}
+The author used AI tools (ChatGPT by OpenAI and Claude by Anthropic) to explore candidate arguments, search the literature, check finite case analyses and revise the exposition. All arguments are given in full in this article, and the author takes full responsibility for its content.
 
 \section*{Funding}
 This research received no external funding.
@@ -609,19 +694,22 @@ This research received no external funding.
 \section*{Declaration of competing interest}
 The author declares no competing interests.
 
-\section*{Data and code availability}
-No external data were used. The finite certificates are included in Appendix~\ref{app:cert}, and the verification scripts are available in the repository cited in Section~\ref{sec:computation}.
+\section*{Data availability}
+No data were generated or analysed in this study.
 
 \begin{thebibliography}{9}
 
 \bibitem{DeVos}
-M.~DeVos, \emph{A short proof of Kneser's addition theorem for abelian groups}, in: M.~B.~Nathanson (ed.), Combinatorial and Additive Number Theory: CANT 2011 and 2012, Springer Proc. Math. Stat., vol.~101, Springer, New York, 2014, pp.~39--41. \url{https://doi.org/10.1007/978-1-4939-1601-6_3}
+M.~DeVos, \emph{A short proof of Kneser's addition theorem for abelian groups}, in: M.~B.~Nathanson (ed.), Combinatorial and Additive Number Theory: CANT 2011 and 2012, Springer Proc. Math. Stat., vol.~101, Springer, New York, 2014, pp.~39--41.
 
 \bibitem{GK}
-M.~Gatzweiler and C.~Krattenthaler, \emph{A positivity conjecture for a quotient of $q$-binomial coefficients}, Ramanujan J. \textbf{69} (2026), Article~13. \url{https://doi.org/10.1007/s11139-025-01285-2}; arXiv:2502.06032.
+M.~Gatzweiler and C.~Krattenthaler, \emph{A positivity conjecture for a quotient of $q$-binomial coefficients}, Ramanujan J. \textbf{69} (2026), Article~13; arXiv:2502.06032.
 
 \bibitem{GLY}
-M.~Gatzweiler, F.~Levic\'an-Santib\'a\~nez and A.~Yoshida, \emph{Cyclotomic generating functions, empty weighted complete intersections and positivity}, arXiv:2603.22226v1 (2026). \url{https://arxiv.org/abs/2603.22226v1}
+M.~Gatzweiler, F.~Levic\'an-Santib\'a\~nez and A.~Yoshida, \emph{Cyclotomic generating functions, empty weighted complete intersections and positivity}, arXiv:2603.22226 (2026).
+
+\bibitem{Kneser}
+M.~Kneser, \emph{Absch\"atzung der asymptotischen Dichte von Summenmengen}, Math. Z. \textbf{58} (1953), 459--484.
 
 \bibitem{Stanley}
 R.~P.~Stanley, \emph{Hilbert functions of graded algebras}, Adv. Math. \textbf{28} (1978), 57--83.
